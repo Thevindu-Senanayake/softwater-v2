@@ -8,7 +8,7 @@ sprint: W04
 due: 2027-01-04
 estimate_days: 5
 depends_on: [PI-02, TM-03]
-blocks: [TM-08]
+blocks: [MG16-03, TM-08]
 labels: [v2-rewrite, migration]
 spec: specs/07-testing-and-migration.md
 spec_sections: ["3.1", "3.2", "3.3", "3.4", "3.4.1", "3.5", "9.2 TM-06A"]

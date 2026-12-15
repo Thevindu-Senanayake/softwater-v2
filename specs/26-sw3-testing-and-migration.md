@@ -279,13 +279,13 @@ This slice adds none of its own beyond §4; the area rules are in each slice's �
 |---|---|---|---|
 | MG16-01 | Contracts, `ErrorCode`, the anomaly catalogue (§3, §6) | 1.0 | PI3-01 |
 | MG16-02 | Extract: snapshot, staging, zone and NFC rules, date guard; Organization list and Address master (§4.1) | 1.5 | MG16-01, TM-03 |
-| MG16-03 | Engine re-targeted (TM-06A): run order, dry-run, reload guards, id map, anomaly report (§4.2) | 3.0 | MG16-02 |
+| MG16-03 | Engine re-targeted (TM-06A): run order, dry-run, reload guards, id map, anomaly report (§4.2) | 3.0 | MG16-02, TM-06A |
 | MG16-04 | Load runs, steps 1–6 with the owners' entry points (§4.2) | 2.0 | MG16-03, PI3-11, C2-11, L3-11, SU7-08, AG12-11; client input Province District Division mapping (5 Jan) |
 | MG16-05 | Load runs, steps 7–11 (§4.2) | 2.0 | MG16-04, MB11-14, IN5-10, L3-09, RC6-10, AG12-06, SR13-11 |
 | MG16-06 | Manual window support: per-org missing-balance list, window close, reload keeps manual entries (§4.2, §4.3) | 1.0 | MG16-05 |
 | MG16-07 | Production loads of all 17 orgs, dry runs first; refused without the approved COA mapping (§4.2) | 1.5 | MG16-05, L3-12; client input COA Master (2 Jan) |
 | MG16-08 | Previous statement differences listed (§4.4) | 0.5 | MG16-07 |
-| MG16-09 | Reconciliation (TM-08 amended): operational lines, merge with slice 3, report, approval record (§4.5) | 2.5 | MG16-07, L3-11, OP15-08 |
+| MG16-09 | Reconciliation (TM-08 amended): operational lines, merge with slice 3, report, approval record (§4.5) | 2.5 | MG16-07, L3-11, OP15-08, TM-08 |
 | MG16-10 | Supplementary stock reconciliation and the 17 Jan sign-off pack (§4.5) | 1.0 | MG16-09, IV10-08 |
 | MG16-11 | Go-live cutover per org: freeze, carry-over money and readings, January run, carry-over report (§4.6) | 3.0 | MG16-09, RC6-10, AG12-11, MB11-14, NT14-05 |
 | MG16-12 | Architecture and tenancy suites (§4.7) | 1.5 | TM-01, PI3-04 |
