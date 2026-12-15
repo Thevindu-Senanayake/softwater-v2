@@ -77,3 +77,5 @@ FakeSupplierLiabilities,SupplierLiabilities,suppliers,SU7-01,com.softwater.suppl
 FakeCommonSupplier,CommonSupplier,suppliers,SU7-01,com.softwater.suppliers.testfixtures,app/src/testFixtures/java/com/softwater/suppliers/testfixtures/FakeCommonSupplier.java
 FakeGoodsReceiptHandler,GoodsReceiptHandler,purchasing,PU8-01,com.softwater.purchasing.testfixtures,app/src/testFixtures/java/com/softwater/purchasing/testfixtures/FakeGoodsReceiptHandler.java
 FakePurchasingQuery,PurchasingQuery,purchasing,PU8-01,com.softwater.purchasing.testfixtures,app/src/testFixtures/java/com/softwater/purchasing/testfixtures/FakePurchasingQuery.java
+FakeAgencyRefundHandler,AgencyRefundHandler,payments,PV9-01,com.softwater.payments.testfixtures,app/src/testFixtures/java/com/softwater/payments/testfixtures/FakeAgencyRefundHandler.java
+FakePaymentQuery,PaymentQuery,payments,PV9-01,com.softwater.payments.testfixtures,app/src/testFixtures/java/com/softwater/payments/testfixtures/FakePaymentQuery.java

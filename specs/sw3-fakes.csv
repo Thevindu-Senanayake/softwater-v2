@@ -85,3 +85,5 @@ FakeSupplierLiabilities,SupplierLiabilities,suppliers,SU7-01,ADD
 FakeCommonSupplier,CommonSupplier,suppliers,SU7-01,ADD
 FakeGoodsReceiptHandler,GoodsReceiptHandler,purchasing,PU8-01,ADD
 FakePurchasingQuery,PurchasingQuery,purchasing,PU8-01,ADD
+FakeAgencyRefundHandler,AgencyRefundHandler,payments,PV9-01,ADD
+FakePaymentQuery,PaymentQuery,payments,PV9-01,ADD
