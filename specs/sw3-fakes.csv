@@ -83,3 +83,5 @@ FakeSupplierRefundHandler,SupplierRefundHandler,receipts,RC6-01,ADD
 FakeSupplierQuery,SupplierQuery,suppliers,SU7-01,ADD
 FakeSupplierLiabilities,SupplierLiabilities,suppliers,SU7-01,ADD
 FakeCommonSupplier,CommonSupplier,suppliers,SU7-01,ADD
+FakeGoodsReceiptHandler,GoodsReceiptHandler,purchasing,PU8-01,ADD
+FakePurchasingQuery,PurchasingQuery,purchasing,PU8-01,ADD

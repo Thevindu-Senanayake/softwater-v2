@@ -236,7 +236,7 @@ Numbering of PO, SO, GRN and SRN continues per org from the agreed start (slice 
 | PU8-05 | SRN confirmation and posting (§4.3) | 1.5 | PU8-04 |
 | PU8-06 | Specification correction with ticket (§4.6) | 1.0 | PU8-04, PI3-10 |
 | PU8-07 | Registers, profiles, document data and the §4.9 reports | 2.0 | PU8-05 |
-| PU8-08 | Bind the approved item master and specification templates; GRN tests against the real inventory handler | 1.0 | PU8-04; Item master approval from client |
+| PU8-08 | Bind the approved item master and specification templates; GRN tests against the real inventory handler | 1.0 | PU8-04, IV10-05, IV10-07; Item master approval from client |
 | PU8-09 | E2E, concurrency (two confirmations of one order) and hardening | 1.5 | PU8-06, PU8-07, PU8-08 |
 
 **Total: 15.0 ideal days.** Critical path PU8-01 → 02 → 03 → 04 → 05 → 07 → 09: about 13 days. The inventory slice's

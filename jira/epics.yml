@@ -7,7 +7,7 @@ SW2-11: { name: "3.0 Meter and billing slice (spec 21)", slice: "meter and billi
 SW2-5: { name: "3.0 Invoice slice (spec 15)", slice: "invoice slice", due: 2027-02-17 }
 SW2-6: { name: "3.0 Receipts slice (spec 16)", slice: "receipts slice", due: 2027-02-25 }
 SW2-7: { name: "3.0 Supplier slice (spec 17)", slice: "supplier slice", due: 2027-02-18 }
-SW2-8: { name: "3.0 Purchasing slice (spec 18)", slice: "purchasing slice", due: 2027-02-05 }
+SW2-8: { name: "3.0 Purchasing slice (spec 18)", slice: "purchasing slice", due: 2027-02-11 }
 SW2-9: { name: "3.0 Payment voucher slice (spec 19)", slice: "payment voucher slice", due: 2027-02-22 }
 SW2-10: { name: "3.0 Inventory slice (spec 20)", slice: "inventory slice", due: 2027-02-12 }
 SW2-12: { name: "3.0 Agency slice (spec 22)", slice: "agency slice", due: 2027-03-01 }
