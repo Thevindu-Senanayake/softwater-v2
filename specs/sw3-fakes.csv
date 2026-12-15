@@ -56,3 +56,8 @@ FakeMonthEndBlocker,MonthEndBlocker,ledger,L3-01,ADD
 FakePartyAdjustmentHandler,PartyAdjustmentHandler,ledger,L3-01,ADD
 FakeOperationalReversalHandler,OperationalReversalHandler,ledger,L3-01,ADD
 FakeOpeningItemHandler,OpeningItemHandler,ledger,L3-01,ADD
+FakeMonetaryAccounts,MonetaryAccounts,cashbank,CB4-01,ADD
+FakeReceivedCheques,ReceivedCheques,cashbank,CB4-01,ADD
+FakeReceivedChequeQuery,ReceivedChequeQuery,cashbank,CB4-01,ADD
+FakeIssuedCheques,IssuedCheques,cashbank,CB4-01,ADD
+FakeChequeReceiptHandler,ChequeReceiptHandler,cashbank,CB4-01,ADD

@@ -50,3 +50,8 @@ FakeMonthEndBlocker,MonthEndBlocker,ledger,L3-01,com.softwater.ledger.testfixtur
 FakePartyAdjustmentHandler,PartyAdjustmentHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakePartyAdjustmentHandler.java
 FakeOperationalReversalHandler,OperationalReversalHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeOperationalReversalHandler.java
 FakeOpeningItemHandler,OpeningItemHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeOpeningItemHandler.java
+FakeMonetaryAccounts,MonetaryAccounts,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeMonetaryAccounts.java
+FakeReceivedCheques,ReceivedCheques,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeReceivedCheques.java
+FakeReceivedChequeQuery,ReceivedChequeQuery,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeReceivedChequeQuery.java
+FakeIssuedCheques,IssuedCheques,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeIssuedCheques.java
+FakeChequeReceiptHandler,ChequeReceiptHandler,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeChequeReceiptHandler.java
