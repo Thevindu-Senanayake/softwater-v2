@@ -65,3 +65,10 @@ FakeInvoiceQuery,InvoiceQuery,invoice,IN5-01,com.softwater.invoice.testfixtures,
 FakeReconnectionFee,ReconnectionFee,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeReconnectionFee.java
 FakeGoodsIssueHandler,GoodsIssueHandler,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeGoodsIssueHandler.java
 FakeServiceRequestLink,ServiceRequestLink,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeServiceRequestLink.java
+FakeCustomerSettlement,CustomerSettlement,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeCustomerSettlement.java
+FakeAdvanceSettlement,AdvanceSettlement,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeAdvanceSettlement.java
+FakeCustomerAdvances,CustomerAdvances,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeCustomerAdvances.java
+FakeSettlementModification,SettlementModification,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeSettlementModification.java
+FakeAgencyTopUpRequests,AgencyTopUpRequests,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeAgencyTopUpRequests.java
+FakeAgencyWalletHandler,AgencyWalletHandler,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeAgencyWalletHandler.java
+FakeSupplierRefundHandler,SupplierRefundHandler,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeSupplierRefundHandler.java

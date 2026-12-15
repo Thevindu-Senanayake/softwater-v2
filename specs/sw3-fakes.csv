@@ -73,3 +73,10 @@ FakeInvoiceQuery,InvoiceQuery,invoice,IN5-01,ADD
 FakeReconnectionFee,ReconnectionFee,invoice,IN5-01,ADD
 FakeGoodsIssueHandler,GoodsIssueHandler,invoice,IN5-01,ADD
 FakeServiceRequestLink,ServiceRequestLink,invoice,IN5-01,ADD
+FakeCustomerSettlement,CustomerSettlement,receipts,RC6-01,ADD
+FakeAdvanceSettlement,AdvanceSettlement,receipts,RC6-01,ADD
+FakeCustomerAdvances,CustomerAdvances,receipts,RC6-01,ADD
+FakeSettlementModification,SettlementModification,receipts,RC6-01,ADD
+FakeAgencyTopUpRequests,AgencyTopUpRequests,receipts,RC6-01,ADD
+FakeAgencyWalletHandler,AgencyWalletHandler,receipts,RC6-01,ADD
+FakeSupplierRefundHandler,SupplierRefundHandler,receipts,RC6-01,ADD
