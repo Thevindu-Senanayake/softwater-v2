@@ -88,3 +88,5 @@ FakeAgencyQuery,AgencyQuery,agency,AG12-01,com.softwater.agency.testfixtures,app
 FakeAdvanceWalletQuery,AdvanceWalletQuery,agency,AG12-01,com.softwater.agency.testfixtures,app/src/testFixtures/java/com/softwater/agency/testfixtures/FakeAdvanceWalletQuery.java
 FakeSubscriptionWalletQuery,SubscriptionWalletQuery,agency,AG12-01,com.softwater.agency.testfixtures,app/src/testFixtures/java/com/softwater/agency/testfixtures/FakeSubscriptionWalletQuery.java
 FakeCustomerHistoryQuery,CustomerHistoryQuery,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeCustomerHistoryQuery.java
+FakeServiceRequestQuery,ServiceRequestQuery,servicerequest,SR13-01,com.softwater.servicerequest.testfixtures,app/src/testFixtures/java/com/softwater/servicerequest/testfixtures/FakeServiceRequestQuery.java
+FakeIssueCategoryQuery,IssueCategoryQuery,servicerequest,SR13-01,com.softwater.servicerequest.testfixtures,app/src/testFixtures/java/com/softwater/servicerequest/testfixtures/FakeIssueCategoryQuery.java

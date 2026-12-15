@@ -98,3 +98,5 @@ FakeAgencyQuery,AgencyQuery,agency,AG12-01,ADD
 FakeAdvanceWalletQuery,AdvanceWalletQuery,agency,AG12-01,ADD
 FakeSubscriptionWalletQuery,SubscriptionWalletQuery,agency,AG12-01,ADD
 FakeCustomerHistoryQuery,CustomerHistoryQuery,receipts,RC6-01,ADD
+FakeServiceRequestQuery,ServiceRequestQuery,servicerequest,SR13-01,ADD
+FakeIssueCategoryQuery,IssueCategoryQuery,servicerequest,SR13-01,ADD

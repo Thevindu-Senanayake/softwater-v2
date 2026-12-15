@@ -59,7 +59,7 @@ declared for "the SR slice" (`ServiceRequestLink`, `ServiceRequestMaterials`); S
 |---|---|---|
 | 2 (rev 20) | `CustomerAccountLifecycleApi.lockForChange(orgId, accountId)`: zone row `for share`, then the account row `for update` (slice 2 §4.6 order), returning the account's status, supply type and zone; `connect`, `disconnect` and `reconnect` on an account so locked take no further lock; the `disconnect` row no longer says slice 5 issues the fee from the event: the caller issues it in its transaction (slice 5 `ReconnectionFee`) | C2-08 |
 | 5 (rev 6) | `ReconnectionFee.prepare(orgId, accountId, disconnectionRef, date)` returns the AE-009 draft from the tariff version in force (none when the fee is 0) and `apply(prepared, batch)`, for the caller's transaction; the outbox consumer of `CustomerAccountDisconnected` is withdrawn (S13-R1-1). `InvoiceBatchContribution.lockBatches(orgId, batchIds)` locks the batch rows `for update` in ascending id before any `prepare` of the same transaction; `InvoiceQuery.bySr(orgId, srId)` lists the SR's batches with status and their invoices | IN5-05, IN5-11 |
-| 11 (rev 3) | every `MeterEvents.prepare*` locks the account's open charge items (`ChargeItems.lockOpen`) right after the meter rows and before the system invoice path, so the caller checks balances under them | MB11-03 |
+| 11 (rev 3) | every `MeterEvents.prepare*` locks the account's open charge items (`ChargeItems.lockOpen`) right after the meter rows and before the system invoice path, so the caller checks balances under them | MB11-04 |
 | 10 (rev 4) | `StockLocks.lockForCombined(orgId, pairs)` (warehouses `for share` → items `for share` → every usable batch row of the (warehouse, item) pairs `for update`, ascending); prepares in one transaction are **cumulative** per batch row (FR-19-115/116, FR-10-326..328); `InventoryQuery.mcnsBySr(orgId, srId)` lists the SR's MCNs and their ISRs | IV10-07, IV10-09, IV10-14 |
 
 ## 1. Decisions
@@ -291,12 +291,12 @@ the release gating of slices 5 and 10 then passes.
 | SR13-03 | Issue categories (§4.2) | 1.0 | SR13-02, PI3-06 |
 | SR13-04 | Registration, duplicate warning, priority, status, duration, overdue (§4.3, §4.4) | 2.5 | SR13-03, PI3-07, C2-10 |
 | SR13-05 | Work order, assignments, committee records, history, printable data (§4.5) | 2.0 | SR13-04, C2-09 |
-| SR13-06 | Resolutions with the slice 2, 5 and 11 calls, preview, idempotency (§4.6) | 4.0 | SR13-04, C2-08, IN5-07, MB11-03 |
+| SR13-06 | Resolutions with the slice 2, 5 and 11 calls, preview, idempotency (§4.6) | 4.0 | SR13-04, C2-08, IN5-07, MB11-04, MB11-11 |
 | SR13-07 | `ServiceRequestLink`, `ServiceRequestMaterials`, ticket target (§4.8) | 1.5 | SR13-04, IN5-05, IV10-09 |
 | SR13-08 | Combined GI + SI + MCN processing with summary and overlap warning (§4.7) | 3.0 | SR13-07, IN5-05, IV10-09, IV10-07 |
 | SR13-09 | Closure, cancellation, follow-up (§4.9) | 1.5 | SR13-06, SR13-08 |
 | SR13-10 | SMS events, dashboard, profile, audit (§4.10) | 1.5 | SR13-09 |
-| SR13-11 | Migration rules (§5) | 1.0 | SR13-04 |
+| SR13-11 | Migration rules (§5) | 1.0 | SR13-04, PI3-11 |
 | SR13-12 | E2E and hardening (§8) | 2.0 | SR13-10, SR13-11 |
 | SR13-13 | Reconcile the Priority 02 Service Request Categories into `issue_category` and its eligibility; closes O2 (rev 5, spec 27) | 0.5 | SR13-03; client input Priority 02 (by 8 Jan) |
 
