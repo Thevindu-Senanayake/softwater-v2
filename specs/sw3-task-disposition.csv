@@ -6,10 +6,10 @@ T0-SPIKE-D,01,KEEP,,technical spike
 T0-SPIKE-E,01,KEEP,,technical spike
 PI-01,01,KEEP,,repository skeleton (PR in flight)
 TF-1,01,AMEND,PI3-01,fakes re-cut by PI3-01 (new platform and identity contracts); prerequisite PI3-01 added (spec 11 rev 23)
-PI-02,01,AMEND,,prerequisite PI3-01 added; platform V5 numbering file added by PI3-02
-PI-03,01,AMEND,,prerequisite PI3-01 added; Nic and MobileNumber kernel types
+PI-02,01,AMEND,,prerequisite PI3-01 added; platform V5 numbering file added by PI3-02; platform.permission reseeded with the 3.0 names (spec 11 rev 24)
+PI-03,01,AMEND,,prerequisite PI3-01 added; Nic and MobileNumber kernel types mapped; 3.0 Permission and ErrorCode lists pinned (spec 11 rev 24)
 PI-04,01,AMEND,PI3-04,split read/write RLS policies and org-set scope (spec 11 s4.3); brief rewritten before dispatch
-PI-05,01,AMEND,PI3-03,Softwater JWT validation instead of Firebase (spec 11 s4.1); brief rewritten before dispatch
+PI-05,01,AMEND,PI3-03,Softwater JWT validation instead of Firebase (spec 11 s4.1); brief rewritten before dispatch; prerequisite TF-1 added (spec 11 rev 24)
 PI-06,01,KEEP,,
 PI-07,01,KEEP,,
 PI-08,01,KEEP,,

@@ -1,6 +1,6 @@
 # 21 — Softwater 3.0: Meters, meter readings, Bill Tasks and Monthly Account Statements
 
-Status: DRAFT rev 11 (2026-12-15; rev 11 per-id disposition of BILL-01..31 (DF-R1-2: BILL-14 note); rev 10 migrated non-water schedules run in every status, meter digits 4..8 (PO4-R1-1..3 fixes); rev 9 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 8 the Priority 02 serial card, spec 27; rev 7 the carry-over run, spec 26; rev 6 output providers, spec 25), after review rounds 1–2; rev 3 adds the charge item lock of `MeterEvents` for slice
+Status: DRAFT rev 12 (2026-12-15; rev 12 `ZONE_BILL_GENERATION_REQUIRED` moves to C2-01; rev 11 per-id disposition of BILL-01..31 (DF-R1-2: BILL-14 note); rev 10 migrated non-water schedules run in every status, meter digits 4..8 (PO4-R1-1..3 fixes); rev 9 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 8 the Priority 02 serial card, spec 27; rev 7 the carry-over run, spec 26; rev 6 output providers, spec 25), after review rounds 1–2; rev 3 adds the charge item lock of `MeterEvents` for slice
 13; rev 4 the attention source (spec 24); rev 5 the `BillClosed` payload (spec 24). Slice 11 of the 3.0 spec rewrite.
 Depends on slices 1–10 (`11-…` to `20-sw3-inventory.md`).
 Release target: 3.0 go-live **2027-01-31**.
@@ -585,8 +585,8 @@ mandatory in non-test profiles (slices 1–3 already refuse to start without the
 
 **`ErrorCode` additions:**
 - 409: `METER_STATE_INVALID`, `BILL_PENDING_ISSUES`, `BILL_SUMMARY_STALE`, `BILL_CONFIRMATIONS_MISSING`,
-  `OPEN_BILL_EXISTS`, `OPEN_BILLS_IN_ZONE`, `BILL_NOT_CORRECTABLE`, `CORRECTION_IN_PROGRESS`,
-  `ZONE_BILL_GENERATION_REQUIRED`.
+  `OPEN_BILL_EXISTS`, `OPEN_BILLS_IN_ZONE`, `BILL_NOT_CORRECTABLE`, `CORRECTION_IN_PROGRESS`.
+  `ZONE_BILL_GENERATION_REQUIRED` is added by C2-01 (slice 2 rev 24) and reused here.
 - 422: `READING_REQUIRED`, `READING_BELOW_REFERENCE`, `CWL_CONFIRMATION_REQUIRED`, `MANUAL_ESTIMATE_NOT_ALLOWED`,
   `READING_OUT_OF_RANGE`, `BILLING_MONTH_INVALID`, `BILLING_DATE_INVALID`, `METER_SERIAL_REQUIRED`.
 

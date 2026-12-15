@@ -240,7 +240,7 @@ for (const [id, t] of T) {
   }
 }
 // AMEND cards gain the prerequisites their 3.0 spec names (spec 11 §0 "Amended": PI-02, PI-03 and TF-1 gain PI3-01)
-const AMEND_PRE = { 'PI-02': ['PI3-01'], 'PI-03': ['PI3-01'], 'TF-1': ['PI3-01'] };
+const AMEND_PRE = { 'PI-02': ['PI3-01'], 'PI-03': ['PI3-01'], 'TF-1': ['PI3-01'], 'PI-05': ['TF-1'] };
 for (const [id, list] of Object.entries(AMEND_PRE)) {
   if ((DISP.get(id) || {}).disposition !== 'AMEND') fail(`${id}: extra prerequisites need an AMEND row`);
   addPre(id, list);

@@ -1,6 +1,6 @@
 # 11 — Softwater 3.0: Platform and Identity (replaces the identity half of spec 01)
 
-Status: DRAFT rev 23 (2026-12-15; rev 23 TF-1 gains PI3-01, the 3.0 fakes in `sw3-fakes.csv`; rev 22 ticket document link in every status, tested for CANCELLED (PO4-R2-1) and the early-setup division (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 18 adds the agency slice hooks, spec 22; rev 19 the notification hooks, spec 24, with
+Status: DRAFT rev 25 (2026-12-15; rev 25 PI3-02 gains PI3-00R, review seed files `docker/review/seed/NN-<module>.sql`, fifth initializer `CUSTOMER_REFERENCE`; rev 24 PI-05 gains TF-1 (FakePrincipalLoader), PI-02 and PI-03 amendments spelled out; rev 23 TF-1 gains PI3-01, the 3.0 fakes in `sw3-fakes.csv`; rev 22 ticket document link in every status, tested for CANCELLED (PO4-R2-1) and the early-setup division (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 18 adds the agency slice hooks, spec 22; rev 19 the notification hooks, spec 24, with
 the round 1 gateway change; rev 20 the output contracts, spec 25), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`) (`sw3-requirements/review-loop/`). Slice 1 of the 3.0 spec
 rewrite.
 Release target: 3.0 go-live **2027-01-31** (full client scope, user decision 2026-12-14 "Option C").
@@ -28,9 +28,9 @@ in `specs/sw3-task-disposition.csv`.
 
 | Card | Change |
 |---|---|
-| PI-02, PI-03 | Gain prerequisite PI3-01 |
+| PI-02, PI-03 | Gain prerequisite PI3-01. PI-02 seeds `platform.permission` with the 163 names of §6 item 1 in place of the 65 v1 names; PI-03 maps `Nic` and `MobileNumber` and pins the 3.0 `Permission` and `ErrorCode` lists (rev 24) |
 | PI-04 | Tenancy policies of §4.3 |
-| PI-05 | Softwater JWT validation of §4.1, with no Firebase at any stage |
+| PI-05 | Softwater JWT validation of §4.1, with no Firebase at any stage; gains prerequisite TF-1, whose `FakePrincipalLoader` its tests use (rev 24) |
 | TF-1 | Fakes of §6; gains prerequisite PI3-01, which creates the §6 contracts (rev 23) |
 
 **Replaced:** spec 01 §2.3, the identity rows of §2.4, §3.2, §4.4 and §5; cards PI-09..PI-13, PI-15..PI-17 and
@@ -398,10 +398,11 @@ them in a fixed order.
 | `LEDGER` | copy of the Global Default COA and the accounting periods (slice 3 §4.1, finding N14) | slice 3 |
 | `MONETARY_ACCOUNTS` | Main Cash, Petty Cash, Cashier, Cash in Transit, Cheques in Transit (PO1 RC-08) | cash & bank slice |
 | `MAIN_WAREHOUSE` | the Main Warehouse | inventory slice |
+| `CUSTOMER_REFERENCE` | the org's departments, designations and non-water subcategory (rev 25; spec 12 §3) | customer master slice (C2-02) |
 
 - **Missing initializer:** when one is not present in the application context, creation fails with
   `ORG_INITIALIZERS_MISSING` naming it, in every profile except `test`.
-- **Release check:** acceptance check 10 proves all four run (finding 20).
+- **Release check:** acceptance check 10 proves all five run (finding 20).
 
 **Changes:**
 - **Division reassignment:** writes history; reason required.
@@ -834,7 +835,7 @@ with `schemaVersion=1` (finding 30). The payloads below come after the envelope.
 |---|---|---|---|
 | PI3-00 | Rewrite `task-dag.js`, `plan.js` and `ready.js` for 3.0 (effective graph + disposition + parsed 3.0 task tables; checks, cutover and gate of §0) | 2.5 | none |
 | PI3-01 | Contracts, `ErrorCode`, decisions, fakes (§6) | 1.5 | PI-01 |
-| PI3-02 | Identity baseline rewrite, numbering DDL, seeds; `validate-schema.sh` green (§3) | 2.0 | PI3-01, PI-02 |
+| PI3-02 | Identity baseline rewrite, numbering DDL, seeds; `validate-schema.sh` green (§3) | 2.0 | PI3-01, PI-02, PI3-00R |
 | PI3-03 | Authentication, sessions, OTP, refresh family, eligibility (§4.1); with PI-05 amended | 3.0 | PI3-02, PI-04, PI-05, PI3-13 |
 | PI3-04 | Split RLS policies, org-set scope, `OrgResolver`, scope filter (§4.3); with PI-04 amended | 2.0 | PI3-02, PI-04 |
 | PI3-05 | Hierarchy, organizations, initializer registry, restricted officer data (§4.2) | 2.5 | PI3-03, PI3-04, PI-06, PI-07 |
@@ -874,8 +875,9 @@ with `schemaVersion=1` (finding 30). The payloads below come after the envelope.
    token.
 9. **Restricted officer data:** restricted fields never appear for a non-SA role in any response, audit view or file
    download.
-10. **Organization creation:** fails with `ORG_INITIALIZERS_MISSING` if any of the four initializers is absent. With
-    all four present it creates settings, COA, accounting periods, monetary accounts and the Main Warehouse in one
+10. **Organization creation:** fails with `ORG_INITIALIZERS_MISSING` if any of the five initializers is absent. With
+    all five present it creates settings, COA, accounting periods, monetary accounts, the Main Warehouse and the
+    customer reference lists in one
     transaction. The new org's first posting succeeds.
 11. **Tickets:** OBSERVER and MONITOR can read tickets and nothing else. A ticket with an `APPROVED_NOT_PROCESSED`
     link cannot be closed.

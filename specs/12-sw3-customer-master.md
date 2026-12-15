@@ -1,6 +1,6 @@
 # 12 — Softwater 3.0: Customer master (members, accounts, zones, premises, addresses, tariffs, employees)
 
-Status: DRAFT rev 23 (2026-12-14; rev 23 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 22 output providers, spec 25; rev 21 adds `registrationSource`, spec 24), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 2 of the 3.0 spec rewrite. Depends on slice 1
+Status: DRAFT rev 24 (2026-12-15; rev 24 C2-11 gains PI3-11 (`ImportIssue`), `tariff_range` and `tariff_late_fee_row` columns, the `CUSTOMER_REFERENCE` initializer for departments, designations and subcategory, C2-02 gains PI3-00R, whose reset it needs for acceptance, and C2-01 adds `ZONE_BILL_GENERATION_REQUIRED`; rev 23 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 22 output providers, spec 25; rev 21 adds `registrationSource`, spec 24), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 2 of the 3.0 spec rewrite. Depends on slice 1
 (`11-sw3-platform-and-identity.md`) and slice 3 (`13-sw3-ledger-foundation.md`, for `SubledgerAccounts`).
 Release target: 3.0 go-live **2027-01-31**.
 
@@ -40,7 +40,7 @@ documents. Their v1 data is kept as read-only history in the `migration` schema.
 - Replaced: `schema/customers/V1__customers_ids_people.sql`.
 - Deleted: `V2__customers_tariff_connection.sql`, `V3__customers_metering.sql`, `V4__customers_plans.sql`.
 - Rewritten: `V5__customers_rls.sql`, as `V2__customers_rls.sql` so the versions stay contiguous.
-- New: `V3__customers_seed.sql` (departments, designations, subcategory).
+- New: `V3__customers_seed.sql` (the global `reference_template` rows: departments, designations, subcategory; rev 24).
 - The precondition of spec 11 §0 applies: no **persistent** environment has run these files, and the PO review
   environment's database is disposable. C2-02 runs `validate-schema.sh` green, and is accepted only after the review
   environment has been reset and reseeded and the PO login works (spec 11 PI3-00R).
@@ -96,13 +96,14 @@ composite FK.
 | `billing_zone` | `id`, `org_id`, `name`, `zone_type`, `sequence_ordinal int` (1, 2, …; unique per org, deferrable) with `sequence_id` derived from it in bijective base-26 (1 = `A`, 26 = `Z`, 27 = `AA`, 28 = `AB`, …); routes sort by `sequence_ordinal`, never by the text (findings N5, R3-10), `route_version bigint` (incremented on every premises change in the zone), `monthly_bill_generation`, `mandatory_monthly_bill`, `active`. |
 | `gn_division`, `valve`, `society`, `cluster` | `org_id`, `name`, `normalized_name`, `active`. Unique (`org_id`, `normalized_name`). |
 | `address_node` | `id`, `org_id`, `level` (1..4), `parent_id`, `name`, `normalized_name`, `postal_code char(5)` (level 1 only), `active`. **Unique index** (`org_id`, `coalesce(parent_id, '00000000-0000-0000-0000-000000000000')`, `normalized_name`). Composite FK (`org_id`, `parent_id`) → (`org_id`, `id`). Check: level 1 ⇔ `parent_id` null. **`level` is immutable after insert** (a trigger refuses changing it). A trigger on insert and on update of `parent_id` requires `parent.level = level - 1`. Because levels never change, an existing child can never end up at the wrong level. Hierarchy edits in an org serialise on `pg_advisory_xact_lock(hashtext('address:' || org_id))` (findings 37, R3-5). |
-| `non_water_subcategory` | `org_id`, `name`; seeded with "Miscellaneous". |
+| `non_water_subcategory` | `org_id`, `name`, `active`; each org gets "Miscellaneous" from the `CUSTOMER_REFERENCE` initializer (rev 24). |
 | `tariff` | **Per org** (D-S3-154). `id`, `org_id`, `tariff_type`, `name` (unique per org and type), `status`, `current_version_id`. Versions, ranges and late-fee rows copy its `org_id` through the composite FK. |
 | `tariff_version` | `id`, `tariff_id`, `version_no`, `effective_from`, `created_by`, `reason`, `ticket_id`. **Charges:** `new_connection_fee`, `reconnection_fee`, `meter_digits` (4..8; PO4 Q9), `cwl`, `fixed_charge_zero`, `print_fixed_charge`, `bill_service_fee_normal`, `bill_service_fee_red`, `due_cycles`, `overdue_cycles`. **Late fee:** `late_fee_trigger`, `late_fee_calc`. **Revenue accounts**, each a **Global Default COA leaf id** flagged `tariff_eligible` (D-S3-28): `rev_fixed`, `rev_consumption`, `rev_late_normal`, `rev_late_red`, `rev_service_normal`, `rev_service_red`, `rev_connection`, `rev_reconnection`. Immutable once written. |
-| `tariff_range`, `tariff_late_fee_row` | As in rev 1. |
+| `tariff_range` | (rev 24, FR-09-064..073) `org_id`, `tariff_version_id`, `seq` (1..n), `gap`, `from_units`, `to_units` (computed: `from` = previous `to` + 1, `to` = `from` + `gap` - 1, the last row ends at `10^meter_digits - 1`), `charge_per_unit numeric(12,4)`, `fixed_charge numeric(14,2)`. PK (`tariff_version_id`, `seq`). |
+| `tariff_late_fee_row` | (rev 24, FR-09-110..125) `org_id`, `tariff_version_id`, `seq`, `bill_type` (`NORMAL`, `RED`), `overdue_cycles int` (trigger OVERDUE_PERIOD) or `limit_amount numeric(14,2)` (trigger LIMIT_EXCEEDED), `fixed_amount numeric(14,2)` (calc FIXED) or `percentage numeric(5,2)` (calc PERCENTAGE); exactly the column of the version's trigger and the column of its calc method are set. PK (`tariff_version_id`, `seq`). `late_fee_trigger` is `OVERDUE_PERIOD` or `LIMIT_EXCEEDED`; `late_fee_calc` is `FIXED` or `PERCENTAGE`. |
 | `employee` | `id`, `org_id`, `number` (`EMP-0000125`), `salutation`, `full_name`, `display_name`, `nic_normalized`, `nic_canonical`, `mobile`, `mobile2`, `employment_type`, `appointment_date`, `status` (`ACTIVE` default, `INACTIVE`), `payable_coa_node_id`. Unique (`org_id`, `nic_canonical`) and (`org_id`, `mobile`) where present. |
 | `employee_status_history` | `org_id`, `employee_id`, `from`, `to`, `reason`, `by`, `at`. |
-| `employee_department`, `employee_designation`, `department`, `designation` | Per org; seeded with 10 departments and 22 designations (FR-03-034..049). |
+| `employee_department`, `employee_designation`, `department`, `designation` | Per org (`department`: `org_id`, `code`, `name`, `active`; `designation`: `org_id`, `name`, `active`). Each new org gets the 10 departments and 22 designations of FR-03-034/042 from the `CUSTOMER_REFERENCE` initializer (rev 24), which copies them from the global read-only `customers.reference_template` (`kind`, `code`, `name`; seeded by `V3__customers_seed.sql`). |
 
 **RLS:** standard split policies (slice 1 §4.3), the `tariff*` tables included: an org's users read its tariffs, and
 the SA writes them as that org (slice 1 §4.4, the org named in the URL).
@@ -347,7 +348,8 @@ Deactivation is refused while accounts are assigned.
 
 **Validation:**
 - Ranges: gaps in, `from` and `to` computed, coverage exactly 1..`10^meter_digits - 1`.
-- Late-fee rows rise within each band; the last row of a band is its cap.
+- Late-fee rows: within each bill type the condition (`overdue_cycles` or `limit_amount`) strictly rises with `seq`;
+  the fee value may go up or down (FR-09-121 example); the last row of a bill type is its cap (FR-09-125).
 - Revenue account ids must be active Global Default REVENUE leaves with `tariff_eligible` (slice 3 `CoaQuery`).
 - **RO tariffs** can be created only when `SupplyTypePolicy.isAvailable(RO)` holds (finding N16).
 - `print_fixed_charge` can be set only when every range's fixed charge equals `fixed_charge_zero` (FR-09-091).
@@ -466,7 +468,8 @@ C2-01 in its prerequisites (Rule P3).
 - 409: `MEMBER_NIC_EXISTS`, `ACCOUNT_NO_EXHAUSTED`, `PREMISES_ZONE_FULL`, `PREMISES_POSITION_STALE`, `ZONE_TYPE_LOCKED`,
   `MOBILE_DUPLICATE_WARNING` (rev 19), `ZONE_LIST_STALE`, `CONCURRENT_CHANGE`, `TARIFF_IN_USE`, `PREVIEW_STALE`,
   `SUPPLY_TYPE_UNAVAILABLE`, `OPEN_BILL_BLOCKS`, `ADDRESS_DUPLICATE`, `EMPLOYEE_DUPLICATE`, `EMPLOYEE_NOT_ASSIGNABLE`,
-  `INTEGRATION_MISSING`, `ACCOUNT_HAS_BALANCE` (rev 23).
+  `INTEGRATION_MISSING`, `ACCOUNT_HAS_BALANCE` (rev 23), `ZONE_BILL_GENERATION_REQUIRED` (rev 24; thrown by C2-04 in §4.5,
+  so it is added here and reused by spec 21).
 
 **Decisions superseded:** D-032 (tariff versions removed), D-068 (`PartyAccountChanged` naming; parties have moved).
 
@@ -475,7 +478,7 @@ C2-01 in its prerequisites (Rule P3).
 | Id | Title | Est. (d) | Prerequisites |
 |---|---|---|---|
 | C2-01 | Contracts, billing/metering SPI contracts + interim fakes, `ErrorCode`, decisions (§6) | 1.5 | PI3-01, L3-01 |
-| C2-02 | Customers schema rewrite + seeds; `validate-schema.sh` green (§3) | 1.5 | C2-01, CUST-1 |
+| C2-02 | Customers schema rewrite + seeds; `validate-schema.sh` green (§3) | 1.5 | C2-01, CUST-1, PI3-00R |
 | C2-03 | Address master, location lists, formatter (§4.5) | 2.0 | C2-02 |
 | C2-04 | Zones, zone order, premises allocation, renumbering, locking, billing dependency check (§4.4, §4.5) | 3.5 | C2-02 |
 | C2-05 | Tariffs per org (D-S3-154), versions, revision guard, calculator (§4.7) | 3.0 | C2-02, L3-03, PI3-09 |
@@ -484,7 +487,7 @@ C2-01 in its prerequisites (Rule P3).
 | C2-08 | Lifecycle API (with `lockForChange`) and the D-S3-153 statuses with decline and non-water activation, transfer preview, SA ticket route (§4.6) | 3.0 | C2-07, PI3-10 |
 | C2-09 | Employees (§4.8) | 2.0 | C2-06, L3-03 |
 | C2-10 | Read model, search, suffix lookup, export, performance (§4.9) | 2.5 | C2-07, L3-10 |
-| C2-11 | Migration rules (§5) | 1.5 | C2-07, C2-09 |
+| C2-11 | Migration rules (§5) | 1.5 | C2-07, C2-09, PI3-11 |
 | C2-12 | E2E and hardening | 2.0 | C2-08, C2-10, C2-11 |
 
 **Total: 29.0 ideal days** (rev 23: C2-08 +0.5). Critical path C2-01 → 02 → 04 → 07 → 08 → 12: about 14.5 days.

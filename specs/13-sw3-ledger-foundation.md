@@ -1,6 +1,6 @@
 # 13 — Softwater 3.0: Ledger foundation (COA, posting, periods, journals, reversals, opening balances)
 
-Status: DRAFT rev 22 (2026-12-15; rev 22 L3-12 split into the COA binding and L3-14 (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 20 output providers, spec 25), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 3 of the 3.0 spec rewrite. Depends on slice 1
+Status: DRAFT rev 23 (2026-12-15; rev 23 L3-02 gains PI3-00R, whose reset it needs for acceptance; rev 22 L3-12 split into the COA binding and L3-14 (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 20 output providers, spec 25), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 3 of the 3.0 spec rewrite. Depends on slice 1
 (numbering, settings, tickets, password confirmation, initializers).
 Release target: 3.0 go-live **2027-01-31**.
 
@@ -776,7 +776,7 @@ approves it. An unmapped code with a non-zero balance → `COA_CODE_UNMAPPED`.
 | Id | Title | Est. (d) | Prerequisites |
 |---|---|---|---|
 | L3-01 | Contracts, `ErrorCode`, decisions, fakes, initial transaction-type csv + generated `TransactionTypes` (§6, §4.8) | 2.0 | PI3-01 |
-| L3-02 | Schema rewrite, seed generated from the csv, provisional COA and pools; `validate-schema.sh` green | 3.0 | L3-01, LG-1 |
+| L3-02 | Schema rewrite, seed generated from the csv, provisional COA and pools; `validate-schema.sh` green | 3.0 | L3-01, LG-1, PI3-00R |
 | L3-03 | COA admin, pools, initializer `LEDGER` (COA + periods + balance rows), rollout job, subledgers SPI (§4.1) | 3.0 | L3-02, PI3-05 |
 | L3-04 | Role bindings, effective dating, history | 1.5 | L3-03 |
 | L3-05 | Posting engine: idempotency, recipes, date rules, resolution, lock order, funds requirements (§4.2) | 4.5 | L3-04, PI3-07 |
