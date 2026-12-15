@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lints jira/tasks/*.md against specs/09-task-brief-template.md. Usage: node tools/lint-briefs.js [--quiet]
+// Lints jira/tasks/*.md against specs/09-task-brief-template.md (3.0 rules, PI3-00). Usage: node tools/lint-briefs.js [--quiet]
 // Exit code 0 = all briefs valid. Pure Node (no dependencies); the YAML subset used by the template is parsed inline.
 const fs = require('fs');
 const path = require('path');
@@ -11,16 +11,18 @@ const quiet = process.argv.includes('--quiet');
 const SECTIONS = ['Goal', 'Read first', 'Preconditions', 'Files to create or modify', 'Behaviour', 'Interfaces',
   'Acceptance criteria', 'Tests to write', 'Out of scope', 'Assumptions and open questions',
   'Rules for the implementer', 'Subtasks'];
-const MODULES = new Set(['platform', 'identity', 'ledger', 'customers', 'billing', 'inventory', 'notifications',
-  'testing', 'migration', 'v1', 'release']);
-const SPRINTS = {
-  S1: ['2026-11-16', '2026-11-22'], S2: ['2026-11-23', '2026-11-29'], S3: ['2026-11-30', '2026-12-06'],
-  S4: ['2026-12-07', '2026-12-13'], S5: ['2026-12-14', '2026-12-20'], S6: ['2026-12-21', '2026-12-27'],
-  S7: ['2026-12-28', '2026-12-31'],
-};
-// post-RC sprints of the tier-2 projection (specs/plan.js SPRINTS2, weekly from 2027-01-04)
-const SPRINTS2 = {};
-{ const d = new Date('2027-01-04T00:00:00Z'); for (let n = 8; n <= 17; n++) { const a = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 6); SPRINTS2['S' + n] = [a, d.toISOString().slice(0, 10)]; d.setUTCDate(d.getUTCDate() + 1); } }
+// 3.0 modules (the "new module" lines of specs 14-25) plus the v2 ones still used by kept cards
+const MODULES = new Set(['platform', 'identity', 'ledger', 'customers', 'cashbank', 'invoice', 'receipts', 'suppliers',
+  'purchasing', 'payments', 'inventory', 'billing', 'agency', 'servicerequest', 'notifications', 'outputs', 'testing',
+  'migration', 'release']);
+// 3.0 plan (specs/plan.js): sprint, due and epic of every card come from jira/plan.csv; releases from sw3-milestones.csv
+const PLAN = new Map();
+const planFile = path.join(ROOT, 'jira', 'plan.csv');
+if (fs.existsSync(planFile)) for (const l of fs.readFileSync(planFile, 'utf8').trim().split(/\r?\n/).slice(1)) {
+  const c = l.split(','); PLAN.set(c[0], { epic: c[1], release: c[2], sprint: c[3], due: c[4] });
+}
+const RELEASES = new Set(fs.readFileSync(path.join(ROOT, 'specs', 'sw3-milestones.csv'), 'utf8').split(/\r?\n/)
+  .map(l => l.split(',')).filter(c => c[2] === 'release').map(c => c[0]));
 const FORBIDDEN = [/\betc\.?(\s|$)/i, /\band so on\b/i, /\bTBD\b/, /\bTODO\b/, /\bas appropriate\b/i, /\bsimilar to\b/i,
   /\bif needed\b/i, /\bwhere applicable\b/i, /\bor similar\b/i, /\bvarious\b/i, /\bappropriate\b/i,
   /\bhandle errors\b/i, /\bbest practices?\b/i];
@@ -83,7 +85,23 @@ for (const f of files) {
   const text = fs.readFileSync(path.join(DIR, f), 'utf8');
   const p = parseFront(text);
   if (!p) { err(id0, 'missing YAML front matter'); continue; }
+  // v1 briefs (module v1) belong to the old Jira project SW, are frozen and are outside the 3.0 graph (AGENTS.md)
+  if (p.fm.module === 'v1') continue;
   briefs.set(id0, p);
+}
+
+// paths a brief creates or modifies (first column of its '## Files to create or modify' table)
+const filesOf = new Map();
+for (const [id, { body }] of briefs) {
+  const sec = (body.match(/^## Files to create or modify\s*$([\s\S]*?)(?=^## )/m) || ['', ''])[1];
+  filesOf.set(id, new Set([...sec.matchAll(/^\|\s*`([^`]+)`/gm)].map(m => m[1])));
+}
+const createdCache = new Map();
+function createdUpTo(id) {
+  if (createdCache.has(id)) return createdCache.get(id);
+  const out = new Set(filesOf.get(id) || []);
+  for (const a of ancestors(id)) for (const f of filesOf.get(a) || []) out.add(f);
+  createdCache.set(id, out); return out;
 }
 
 const epics = new Set();
@@ -91,27 +109,22 @@ const epicsFile = path.join(ROOT, 'jira', 'epics.yml');
 let epicDue = {};
 if (fs.existsSync(epicsFile)) {
   for (const l of fs.readFileSync(epicsFile, 'utf8').split(/\r?\n/)) {
-    const m = l.match(/^\s*(SW-\d+):\s*\{.*due:\s*(\d{4}-\d{2}-\d{2})/);
+    const m = l.match(/^\s*([A-Z][A-Z0-9]*-\d+):\s*\{.*due:\s*(\d{4}-\d{2}-\d{2})/);
     if (m) { epics.add(m[1]); epicDue[m[1]] = m[2]; }
   }
 }
 
 for (const [id, { fm, body }] of briefs) {
-  for (const k of ['id', 'summary', 'epic', 'module', 'tier', 'sprint', 'estimate_days', 'depends_on', 'blocks', 'labels', 'spec', 'contracts', 'schema_files'])
+  for (const k of ['id', 'summary', 'epic', 'module', 'release', 'sprint', 'due', 'estimate_days', 'depends_on', 'blocks', 'labels', 'spec', 'contracts', 'schema_files'])
     if (fm[k] === undefined) err(id, `front matter missing '${k}'`);
   if (fm.id !== id) err(id, `front matter id '${fm.id}' differs from file name`);
   if (fm.summary && fm.summary.length > 100) err(id, 'summary longer than 100 chars');
   if (fm.module && !MODULES.has(fm.module)) err(id, `unknown module '${fm.module}'`);
-  if (!['1', '2'].includes(String(fm.tier))) err(id, `tier must be 1 or 2 (got '${fm.tier}')`);
-  if (String(fm.tier) === '1') {
-    if (!SPRINTS[fm.sprint]) err(id, `tier 1 needs sprint S1..S7 (got '${fm.sprint}')`);
-    else {
-      const [a, b] = SPRINTS[fm.sprint];
-      if (!fm.due || fm.due < a || fm.due > b) err(id, `due '${fm.due}' outside sprint ${fm.sprint} window ${a}..${b}`);
-    }
-    if (epics.size && fm.epic && epicDue[fm.epic] && fm.due > epicDue[fm.epic]) err(id, `due ${fm.due} later than epic ${fm.epic} due ${epicDue[fm.epic]}`);
-  } else if (!SPRINTS2[fm.sprint]) err(id, `tier 2 needs a post-RC sprint S8..S17 (got '${fm.sprint}')`);
-  else { const [a, b] = SPRINTS2[fm.sprint]; if (!fm.due || fm.due < a || fm.due > b) err(id, `projected due '${fm.due}' outside sprint ${fm.sprint} window ${a}..${b}`); }
+  if (fm.release && !RELEASES.has(fm.release)) err(id, `release '${fm.release}' is not a release in specs/sw3-milestones.csv`);
+  const pl = PLAN.get(id);
+  if (!pl) err(id, 'not in jira/plan.csv (run node specs/plan.js --write)');
+  else for (const k of ['epic', 'release', 'sprint', 'due']) if (String(fm[k]) !== pl[k]) err(id, `${k} '${fm[k]}' differs from jira/plan.csv '${pl[k]}'`);
+  if (epics.size && fm.epic && epicDue[fm.epic] && fm.due !== 'DONE' && fm.due > epicDue[fm.epic]) err(id, `due ${fm.due} later than epic ${fm.epic} due ${epicDue[fm.epic]}`);
   if (epics.size && fm.epic && !epics.has(fm.epic)) err(id, `epic '${fm.epic}' not in jira/epics.yml`);
   const est = Number(fm.estimate_days);
   if (!(est > 0)) err(id, 'estimate_days must be > 0');
@@ -122,8 +135,11 @@ for (const [id, { fm, body }] of briefs) {
     if (b && !(b.fm.blocks || []).includes(id)) err(id, `depends_on '${d}' but '${d}' does not list '${id}' in blocks`);
   }
   if (fm.spec && !fs.existsSync(path.join(ROOT, fm.spec))) err(id, `spec file '${fm.spec}' not found`);
-  for (const c of fm.contracts || []) if (!symbols.has(c)) err(id, `contract symbol '${c}' not found in contracts/`);
-  for (const s of fm.schema_files || []) if (!fs.existsSync(path.join(ROOT, s))) err(id, `schema file '${s}' not found`);
+  // 3.0: contracts and schema files are created by the slices' contract and schema cards; a brief may name one that this
+  // card or one of its ancestors creates (its '## Files to create or modify' table), otherwise it must exist now
+  for (const c of fm.contracts || []) if (!symbols.has(c) && !createdUpTo(id).has(`contracts/src/main/java/${c.replace(/\./g, '/')}.java`))
+    err(id, `contract symbol '${c}' neither in contracts/ nor created by this card or an ancestor`);
+  for (const s of fm.schema_files || []) if (!fs.existsSync(path.join(ROOT, s)) && !createdUpTo(id).has(s)) err(id, `schema file '${s}' neither found nor created by this card or an ancestor`);
 
   // sections in order
   let last = -1;
@@ -144,7 +160,7 @@ for (const [id, { fm, body }] of briefs) {
   if (!/specs\/00-ARCHITECTURE\.md/.test(secBody('Read first'))) err(id, "'Read first' must list specs/00-ARCHITECTURE.md");
   // paths referenced in Read first must exist
   for (const m of secBody('Read first').matchAll(/`((?:specs|contracts|schema|tools)\/[^`#\s]+)`/g)) {
-    if (!fs.existsSync(path.join(ROOT, m[1].replace(/[*]/g, '')))) err(id, `'Read first' path not found: ${m[1]}`);
+    if (!fs.existsSync(path.join(ROOT, m[1].replace(/[*]/g, ''))) && !createdUpTo(id).has(m[1])) err(id, `'Read first' path not found and not created by this card or an ancestor: ${m[1]}`);
   }
   // forbidden wording (ignore the standard block and front matter)
   const scan = body.replace(/## Rules for the implementer[\s\S]*?(?=^## |$)/m, '');
@@ -252,8 +268,9 @@ for (const id of briefs.keys()) dfs(id, []);
 // a dependency must be scheduled no later than its dependant
 for (const [id, { fm }] of briefs) for (const d of fm.depends_on || []) {
   const b = briefs.get(d);
-  if (b && String(fm.tier) === '1' && String(b.fm.tier) === '1' && b.fm.due > fm.due) err(id, `due ${fm.due} earlier than dependency ${d} due ${b.fm.due}`);
-  if (b && String(fm.tier) === '1' && String(b.fm.tier) === '2') err(id, `tier 1 task depends on tier 2 task ${d}`);
+  if (!b) continue;
+  if (fm.due === 'DONE' && b.fm.due !== 'DONE') err(id, `DONE but its dependency ${d} is not`);
+  else if (fm.due !== 'DONE' && b.fm.due !== 'DONE' && b.fm.due > fm.due) err(id, `due ${fm.due} earlier than dependency ${d} due ${b.fm.due}`);
 }
 
 if (!quiet) console.log(`${briefs.size} briefs checked`);

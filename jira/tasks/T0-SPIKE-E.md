@@ -1,14 +1,14 @@
 ---
 id: T0-SPIKE-E
 summary: Spike E: Micrometer, OTLP and JSON logs, datasource-proxy query counting, pitest and test-retry
-epic: SW-2
+epic: SW2-1
 module: platform
-tier: 1
-sprint: S1
-due: 2026-11-20
+release: 3.0
+sprint: DONE
+due: DONE
 estimate_days: 1
 depends_on: [T0-SPIKE-A]
-blocks: [BILL-08, BILL-27A, BILL-31, CUST-11, CUST-16, CUST-17, CUST-18, CUST-19, CUST-5, CUST-6, CUST-7, CUST-8, PI-08, TM-01]
+blocks: [PI-08, TM-01]
 labels: [v2-rewrite, platform, spike]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["4.11", "6 T0-SPIKE-E"]

@@ -1,14 +1,14 @@
 ---
 id: LG-1
 summary: Ledger Flyway verification: V1..V4 on Postgres 16 with LedgerSchemaIT
-epic: SW-4
+epic: SW2-3
 module: ledger
-tier: 1
-sprint: S3
-due: 2026-12-04
+release: 3.0
+sprint: W03
+due: 2026-12-29
 estimate_days: 2
 depends_on: [PI-02]
-blocks: [LG-2]
+blocks: [L3-02]
 labels: [v2-rewrite, ledger, schema]
 spec: specs/02-ledger.md
 spec_sections: ["3", "6", "6.1", "8 L1", "12 LG-1"]

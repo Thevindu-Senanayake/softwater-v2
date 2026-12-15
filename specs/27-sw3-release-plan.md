@@ -1,6 +1,6 @@
 # 27 — Softwater 3.0: Release Plan, Environments, Integrated Testing and Go-Live
 
-Status: DRAFT rev 5 (2026-12-15; rev 5 the AE Master card is L3-14; rev 4 the PO round 4 commitments), after review rounds 1–3 (S17-R1-1..4, S17-R2-1 accepted; agreed at rev 3). Slice 17 of the 3.0 spec rewrite. Depends on slices 1–16 (`11-…` to
+Status: DRAFT rev 6 (2026-12-15; rev 6 D-S3-158 honest plan and re-dated milestones; rev 5 the AE Master card is L3-14; rev 4 the PO round 4 commitments), after review rounds 1–3 (S17-R1-1..4, S17-R2-1 accepted; agreed at rev 3). Slice 17 of the 3.0 spec rewrite. Depends on slices 1–16 (`11-…` to
 `26-sw3-testing-and-migration.md`).
 Release target: 3.0 go-live **2027-01-31**.
 
@@ -61,6 +61,7 @@ no 3.0 card may carry release `3.1-P2`.
 | D-S3-150 | **Three environments with separate data.** The PO review environment keeps synthetic data (PI3-00R); staging holds the migrated data for integrated testing and rehearsals, with production-grade access control; production holds live data from go-live. No live or migrated personal data reaches the review environment. | PO3 §1.5; slice 1 PI3-00R |
 | D-S3-151 | **One release candidate, verified before go/no-go.** The 3.0 RC is cut from `main` after the freeze; every automated suite runs on the RC tag; the go/no-go needs all gates green, the readiness review actions closed or jointly accepted, and each org's migration approval (slice 16 D-S3-147). | PO3 §1.1, §1.5 |
 | D-S3-152 | **Risks are reported when found.** A critical risk (an essential function at risk for 31 Jan, a data integrity defect, a missed client input or a missed migration date) is reported to the PO the same day, without waiting for the three-day report; the report lists the decision needed. | PO3 §1.5 |
+| D-S3-158 | **Honest plan; milestones re-dated (2026-12-15).** The planner (`specs/plan.js`, PI3-00) schedules with 12 streams (about twice the v2 capacity of 6), 1 working day per ideal day, from 2026-12-16, weekly sprints W01.. from Mon 2026-12-14, and the v2 holidays (24 and 25 Dec, 1 Jan). The longest prerequisite chain is 65.5 ideal days, so the client dates could not hold. By the user's decision the overrun milestones in `sw3-milestones.csv` move to the planned dates: 3.0 31 Jan → 22 Mar; 3.1-P1 28 Feb → 24 Mar; Item master draft 5 → 15 Jan; Manual opening balance window 2 → 28 Jan; Integrated testing start 11 Jan → 5 Mar; Reconciliation report 10 Jan → 9 Mar; PO sign-off 17 Jan → 10 Mar; Readiness review 24 Jan → 12 Mar. Client input dates and the 1 Jan extract stay. Where a spec's prose states one of the old dates, `sw3-milestones.csv` and this decision apply. An `on_date` card's estimate is its preparation, which finishes before the event date; its dependants start after the event. This is a critical risk (D-S3-152): the user reports the new dates to the PO, and a PO answer that differs is applied to `sw3-milestones.csv` and re-planned. | user decision 2026-12-15 |
 
 ## 2. Scope
 

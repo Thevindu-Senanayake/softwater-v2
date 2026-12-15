@@ -1,14 +1,14 @@
 ---
 id: T0-SPIKE-A
 summary: Spike A: Gradle skeleton, Boot 4, Jackson 3, Security 7, springdoc 3 and test stack proof
-epic: SW-2
+epic: SW2-1
 module: platform
-tier: 1
-sprint: S1
-due: 2026-11-20
+release: 3.0
+sprint: DONE
+due: DONE
 estimate_days: 1.5
 depends_on: []
-blocks: [BILL-02, CUST-2, PI-01, T0-SPIKE-B, T0-SPIKE-C, T0-SPIKE-D, T0-SPIKE-E, TF-1]
+blocks: [PI-01, T0-SPIKE-B, T0-SPIKE-C, T0-SPIKE-D, T0-SPIKE-E, TF-1]
 labels: [v2-rewrite, platform, spike]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["4.1", "4.4", "4.7", "4.12", "6 T0-SPIKE-A"]

@@ -1,14 +1,14 @@
 ---
 id: TF-1
 summary: Platform and identity contract fakes (21) with FakeConformanceTest
-epic: SW-2
+epic: SW2-1
 module: testing
-tier: 1
-sprint: S3
-due: 2026-12-04
+release: 3.0
+sprint: W02
+due: 2026-12-23
 estimate_days: 3.5
 depends_on: [PI-01, T0-SPIKE-A]
-blocks: [BILL-07, BILL-08, BILL-09, BILL-10, BILL-11, BILL-12, BILL-13, BILL-14, BILL-15, BILL-16, BILL-17, BILL-18, BILL-19, BILL-20, BILL-21, BILL-22, BILL-23, BILL-24, BILL-25, BILL-26, BILL-31, CUST-10A, CUST-10B, CUST-11, CUST-12, CUST-13, CUST-14, CUST-15, CUST-16, CUST-17, CUST-18, CUST-19, CUST-2, CUST-3, CUST-4, CUST-5, CUST-6, CUST-7, CUST-8, CUST-9, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7, INV-8, INV-9, LG-10, LG-11, LG-14, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9, NOT-1, NOT-2, NOT-3, NOT-4, NOT-5, NOT-6, PI-10, PI-18, PI-19, TF-2, TF-4, TM-01]
+blocks: [PI-18, PI-19, TM-01]
 labels: [v2-rewrite, testing, fakes]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["2.2", "2.3", "4.7", "4.15", "6 TF-1"]

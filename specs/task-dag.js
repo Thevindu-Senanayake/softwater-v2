@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates specs/task-dag.csv (single source for the delivery planner, D-091) and specs/fakes.csv (D-079).
 // Usage: node specs/task-dag.js            (run from the repository root; exit 1 on unknown id, cycle or duplicate)
+// 3.0 (PI3-00): steps 2-4 of spec 11 §0 run after the v2 rules; outputs task-dag.csv, task-dag.hash and fakes.csv.
 // Input : specs/task-dag.base.csv = the declared prerequisites of the 114 task cards as of 2026-11-16 (taken from the
 //         task tables of specs 01-05 and 07; prose prerequisites normalised to ids by verifier 2b, section 1.4).
 // Rules applied below (each block names its decision/finding):
@@ -171,6 +172,95 @@ const artefactEdges = {
 };
 for (const [id, list] of Object.entries(artefactEdges)) addPre(id, list.split(' '));
 
+// ==== Softwater 3.0 (PI3-00, spec 11 §0 "What the rewritten task-dag.js does") ===================================
+// Step 1 above is the v2 effective graph, unchanged. Steps 2-4 below apply the disposition, add the 3.0 cards parsed
+// from §7 of every slice spec in sw3-slices.csv, check the executable graph and write the outputs.
+const STEP1 = new Map([...T].map(([id, t]) => [id, new Set(t.pre)]));
+const csvRows = (file) => {
+  const text = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r/g, '');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const [h, ...rest] = rows.filter((r) => r.length > 1);
+  return rest.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] || ''])));
+};
+const ID_RE = /^[A-Z][A-Z0-9]*-[0-9A-Z]+(\.\d+)?$/;
+const DISP = new Map(csvRows('sw3-task-disposition.csv').map((r) => [r.task_id, r]));
+const HELD_BASE = csvRows('sw3-held-baseline.csv');
+const SLICES = csvRows('sw3-slices.csv');
+const CARD_MS = new Map(csvRows('sw3-card-milestones.csv').map((r) => [r.card, r]));
+
+// gate (finding R10-3): every baseline card has a per-id KEEP/AMEND/WITHDRAWN row
+for (const b of HELD_BASE) {
+  const d = DISP.get(b.card);
+  if (!d || !['KEEP', 'AMEND', 'WITHDRAWN'].includes(d.disposition)) fail(`held baseline card ${b.card} has no per-id KEEP/AMEND/WITHDRAWN row`);
+}
+for (const [id, d] of DISP) if (d.disposition === 'HELD') fail(`${id} is still HELD: its owning slice is not written`);
+
+// step 3 first parse: the 3.0 cards of every WRITTEN slice (§7 table: | Id | Title | Est. (d) | Prerequisites |)
+const NEW = new Map(); // id -> {spec, est, pre:[], title, inputs:[]}
+const S3SPEC = new Map();
+for (const sl of SLICES) {
+  if (sl.status !== 'WRITTEN') fail(`slice ${sl.slice} is ${sl.status}; task-dag.csv is regenerated only after every slice is written`);
+  const num = sl.spec_file.slice(0, 2);
+  const lines = fs.readFileSync(path.join(dir, sl.spec_file), 'utf8').replace(/\r/g, '').split('\n');
+  const from = lines.findIndex((l) => /^## 7\. Task cards/.test(l));
+  const to = lines.findIndex((l, i) => i > from && /^## 8\./.test(l));
+  if (from < 0 || to < 0) fail(`${sl.spec_file}: no §7 Task cards section`);
+  for (const l of lines.slice(from, to)) {
+    const m = l.match(/^\| ([A-Z][A-Z0-9]*-[0-9A-Z]+) \| (.*) \| ([\d.]+) \| (.*?) \|\s*$/);
+    if (!m) continue;
+    if (NEW.has(m[1]) || T.has(m[1]) && !DISP.has(m[1])) fail(`duplicate 3.0 card ${m[1]}`);
+    const pre = [], inputs = [];
+    for (const tok of m[4].split(/[,;]/).map((x) => x.trim()).filter((x) => x && x !== 'none')) (ID_RE.test(tok) ? pre : inputs).push(tok);
+    // a non-id prerequisite is a client input; it must be bound as the card's needs (sw3-card-milestones.csv)
+    if (inputs.length && !(CARD_MS.get(m[1]) || {}).needs) fail(`${m[1]}: client input "${inputs.join('; ')}" in §7 but no needs in sw3-card-milestones.csv`);
+    NEW.set(m[1], { spec: num, est: Number(m[3]), pre, title: m[2], inputs });
+    S3SPEC.set(m[1], sl.spec_file);
+  }
+}
+
+// step 2: apply the disposition to the step-1 graph
+const WITHDRAWN = new Set([...DISP].filter(([, d]) => d.disposition === 'WITHDRAWN').map(([id]) => id));
+for (const id of WITHDRAWN) T.delete(id);
+for (const [id, t] of T) {
+  for (const p of [...t.pre]) {
+    if (!WITHDRAWN.has(p)) continue;
+    t.pre.delete(p);
+    const rb = (DISP.get(p).replaced_by || '').split(/\s+/).filter(Boolean);
+    for (const r of rb) { if (!NEW.has(r) && !T.has(r)) fail(`${id}: ${p} is replaced by ${r}, which is not a card`); t.pre.add(r); }
+  }
+}
+// AMEND cards gain the prerequisites their 3.0 spec names (spec 11 §0 "Amended": PI-02, PI-03 gain PI3-01)
+const AMEND_PRE = { 'PI-02': ['PI3-01'], 'PI-03': ['PI3-01'] };
+for (const [id, list] of Object.entries(AMEND_PRE)) {
+  if ((DISP.get(id) || {}).disposition !== 'AMEND') fail(`${id}: extra prerequisites need an AMEND row`);
+  addPre(id, list);
+}
+for (const [id] of T) if (!DISP.has(id) && !['TM-00', 'TM-01', 'TM-03'].includes(id)) {
+  // cards with no disposition row are kept only when a 3.0 spec keeps them (spec 26 §0: TM-00, TM-01, TM-03)
+  fail(`${id}: retained v2 card without a disposition row`);
+}
+
+// step 3: add the 3.0 cards
+for (const [id, n] of NEW) add(id, n.spec, n.est, n.pre);
+
+// checks on the executable graph (spec 11 §0)
+for (const [id, t] of T) for (const p of t.pre) {
+  if (WITHDRAWN.has(p)) fail(`${id}: prerequisite ${p} is WITHDRAWN`);
+  if (!T.has(p)) fail(`${id}: unknown prerequisite ${p}`);
+}
+for (const [id, pre] of STEP1) {
+  if (!T.has(id)) continue;
+  for (const p of pre) if (!T.get(id).pre.has(p) && !WITHDRAWN.has(p)) fail(`${id}: lost the retained edge to ${p}`);
+}
+for (const id of CARD_MS.keys()) if (!T.has(id)) fail(`sw3-card-milestones.csv names ${id}, which is not in the executable graph`);
+
 // ---- validation and earliest finish -------------------------------------------------------------------------------------------
 for (const [id, t] of T) for (const p of t.pre) if (!T.has(p)) fail(`${id}: unknown prerequisite ${p}`);
 const ef = new Map(); const state = new Map();
@@ -185,11 +275,13 @@ function visit(id, stack) {
 }
 for (const id of T.keys()) visit(id, []);
 const order = [...T.keys()].sort((a, b) => ef.get(a) - ef.get(b) || a.localeCompare(b, 'en', { numeric: true }));
-const specOrder = ['01', '02', '03', '04', '05', '07'];
+const specOrder = ['01', '02', '03', '04', '05', '07', ...Array.from({ length: 17 }, (_, i) => String(11 + i))];
 order.sort((a, b) => specOrder.indexOf(T.get(a).spec) - specOrder.indexOf(T.get(b).spec) || a.localeCompare(b, 'en', { numeric: true }));
 const out = ['task_id,spec,estimate_days,prerequisites,earliest_finish_day'];
 for (const id of order) { const t = T.get(id); out.push([id, t.spec, t.est, [...t.pre].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).join(' '), ef.get(id)].join(',')); }
 fs.writeFileSync(path.join(dir, 'task-dag.csv'), out.join('\n') + '\n');
+// task-dag.hash: SHA-256 over every input of the graph and of the planner (spec 11 §0 step 4); ready.js compares it
+fs.writeFileSync(path.join(dir, 'task-dag.hash'), require('./dag-hash').dagHash() + '\n');
 
 // ---- fakes.csv (D-079) --------------------------------------------------------------------------------------------------------------
 const fakes = [
@@ -198,9 +290,17 @@ const fakes = [
   ['ledger', 'TF-2', ['PostingApi', 'BalanceQuery', 'StatementQuery', 'PeriodApi', 'ReferenceSequenceApi', 'AccountRegistryApi', 'ChartOfAccountQuery', 'ProfitAndLossQuery', 'LedgerDirectory']],
   ['customers', 'CUST-2', ['ConnectionQuery', 'TariffQuery', 'ReadingQuery', 'ChargePlanQuery', 'ChargePlanPosting', 'PartyQuery', 'MeterReadingApi', 'ConnectionLifecycleApi', 'ConnectionSelectionApi', 'ComplaintMeterApi']],
   ['inventory', 'TF-4', ['InvoiceBillingApi', 'GrnSummaryApi']]];
+// 3.0: a fake whose v2 owner is WITHDRAWN is owned by the card that replaces the owner (spec 11 §0: CUST-2's fakes by
+// C2-01; TF-2's by L3-01); TF-4's two fakes go to the cards that remove their contracts (spec 15 §6, spec 20 §6).
+const FAKE_OWNER_3 = { 'TF-4:InvoiceBillingApi': 'IN5-01', 'TF-4:GrnSummaryApi': 'IV10-01' };
 const fo = ['fake,interface,defining_module,owner_task,package,path'];
-for (const [m, owner, list] of fakes) for (const e of list) {
+for (const [m, owner0, list] of fakes) for (const e of list) {
   const [iface, name] = e.includes(':') ? e.split(':') : [e, 'Fake' + e];
+  let owner = owner0;
+  if (WITHDRAWN.has(owner0)) {
+    owner = FAKE_OWNER_3[`${owner0}:${iface}`] || (DISP.get(owner0).replaced_by || '').split(/\s+/).filter(Boolean)[0];
+    if (!owner || !T.has(owner)) fail(`fake ${name}: owner ${owner0} is withdrawn and has no replacing card`);
+  }
   fo.push([name, iface, m, owner, `com.softwater.${m}.testfixtures`, `app/src/testFixtures/java/com/softwater/${m}/testfixtures/${name}.java`].join(','));
 }
 fs.writeFileSync(path.join(dir, 'fakes.csv'), fo.join('\n') + '\n');

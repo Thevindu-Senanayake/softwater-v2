@@ -1,14 +1,14 @@
 ---
 id: CUST-1
 summary: Customers module skeleton, Flyway wiring and RLS test harness
-epic: SW-5
+epic: SW2-2
 module: customers
-tier: 1
-sprint: S3
-due: 2026-12-04
+release: 3.0
+sprint: W03
+due: 2026-12-31
 estimate_days: 2
 depends_on: [PI-02, PI-04, T0-SPIKE-B]
-blocks: [CUST-3, CUST-5]
+blocks: [C2-02]
 labels: [v2-rewrite, customers, schema]
 spec: specs/03-customers.md
 spec_sections: ["2", "2.1", "2.2", "9.2", "CUST-1"]

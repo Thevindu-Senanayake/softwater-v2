@@ -12,19 +12,20 @@ A brief is one Markdown file: a YAML front matter block, then the body sections 
 ---
 id: LG-3                         # unique task id, matches the file name
 summary: PostingService single and batch posting with lock order and outbox     # <= 100 chars, imperative, no id prefix
-epic: SW-4                       # Jira epic key (see jira/epics.yml)
-module: ledger                   # platform|identity|ledger|customers|billing|inventory|notifications|testing|migration|v1|release
-tier: 1                          # 1 = in the 2026-12-31 release candidate, 2 = after the RC
-sprint: S2                       # S1..S7 for tier 1; S8..S17 (post-RC projection, weekly from 2027-01-04) for tier 2
-due: 2026-12-02                  # ISO date inside the sprint window (tier 2: projected finish from jira/plan.csv)
+epic: SW2-3                      # Jira epic key of the card's slice (jira/epic-keys.csv; equals jira/plan.csv)
+module: ledger                   # platform|identity|ledger|customers|cashbank|invoice|receipts|suppliers|purchasing|payments|
+                                 # inventory|billing|agency|servicerequest|notifications|outputs|testing|migration|release
+release: 3.0                     # release milestone of specs/sw3-milestones.csv (equals jira/plan.csv)
+sprint: W03                      # weekly sprint W01.. (equals jira/plan.csv; DONE for a card done before the plan)
+due: 2026-12-30                  # planned finish date (equals jira/plan.csv; DONE for a card done before the plan)
 estimate_days: 5                 # ideal engineer-days incl. review; must equal the sum of subtasks if subtasks exist
-depends_on: [LG-2]               # task ids that must be DONE first (may be [])
+depends_on: [LG-2]               # equals the card's edges in specs/task-dag.csv (node tools/jira/sync-briefs.js)
 blocks: []                       # task ids that wait for this one (may be [])
 labels: [v2-rewrite, ledger]
 spec: specs/02-ledger.md         # primary spec file (must exist)
 spec_sections: ["5.2", "5.3"]    # headings or numbers inside that spec (informational, lint checks the file exists)
-contracts: [com.softwater.ledger.api.PostingApi]    # fully-qualified contract symbols (lint checks they exist in contracts/)
-schema_files: [schema/ledger/V1__ledger_core.sql]   # SQL files read or changed ([] if none; lint checks they exist)
+contracts: [com.softwater.ledger.api.PostingApi]    # contract symbols: exist in contracts/ or are created by this card or an ancestor
+schema_files: [schema/ledger/V1__ledger_core.sql]   # SQL files read or changed ([] if none): exist or created by this card or an ancestor
 subtasks:
   - { id: LG-3.1, summary: "Entity + repository for journal tables", estimate_days: 1 }
   - { id: LG-3.2, summary: "Lock-ordered posting algorithm", estimate_days: 2 }
@@ -83,16 +84,11 @@ concrete list or number instead.
 
 ## 4. Dates and sprints
 
-| Sprint | Window (Mon-Sun, Asia/Colombo) |
-|---|---|
-| S1 | 2026-11-16 .. 2026-11-22 |
-| S2 | 2026-11-23 .. 2026-11-29 |
-| S3 | 2026-11-30 .. 2026-12-06 |
-| S4 | 2026-12-07 .. 2026-12-13 |
-| S5 | 2026-12-14 .. 2026-12-20 |
-| S6 | 2026-12-21 .. 2026-12-27 |
-| S7 | 2026-12-28 .. 2026-12-31 |
-
-Sprint goals and task placement are defined only in `specs/08-delivery-plan.md`, derived from `specs/task-dag.csv`
-(earliest finish days); the planner may move tasks, not the windows. A task's `due` must fall inside its sprint window and not later
-than its epic's due date.
+Softwater 3.0 (D-S3-158, spec 27). Sprints are weekly, Monday to Sunday, Asia/Colombo: W01 is 2026-12-14 .. 2026-12-20
+and each next sprint starts 7 days later (W02 2026-12-21, W03 2026-12-28, W04 2027-01-04, ...). `specs/plan.js` places
+every card of `specs/task-dag.csv` with the capacity in its `CAP` block and the milestone rules of
+`specs/sw3-milestones.csv` and `specs/sw3-card-milestones.csv`, and writes `jira/plan.csv`. A brief's `epic`, `release`,
+`sprint` and `due` equal its plan row, and its `depends_on` and `blocks` equal the graph; `node tools/jira/sync-briefs.js`
+rewrites these front matter fields and never the body. A card's `due` is not earlier than the due of any card it depends
+on and not later than its epic's due in `jira/epics.yml`. A path in "Read first", `contracts` or `schema_files` exists in
+the repository or is created by this card or one of its ancestors (its "Files to create or modify" table).

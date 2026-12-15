@@ -1,92 +1,146 @@
 #!/usr/bin/env node
-// Ready-task dispatcher. A task is READY when its Jira status is "To Do", it has no claim label, and every task in
-// its brief's depends_on is "Done". Statuses come from tools/agents/out/jira-status.json (node tools/jira/status.js).
+// Ready-task dispatcher, Softwater 3.0 (PI3-00, spec 11 §0 "Dispatch rule" and "Tooling cutover").
+// A card is READY when it is in the executable graph (specs/task-dag.csv), its Jira status is "To Do", it has no claim
+// label, every DAG prerequisite is "Done", and its date gates are open on today's Asia/Colombo date:
+//   needs (available_from)  every client input it needs has reached its date (sw3-card-milestones.csv)
+//   on_date                 never offered before the event date (an actuals row gives the date it really happened)
+// Statuses come from tools/agents/out/jira-status.json (node tools/jira/status.js).
+//
+// It refuses to run (exit 3, nothing offered) unless all of these hold:
+//   - every slice of specs/sw3-slices.csv is WRITTEN and specs/sw3-dispatch-approval.md exists (dispatch rule 1-2);
+//   - PI3-00 and PI3-00R are Done in Jira (rules 3-4; both are built by hand and never offered here);
+//   - specs/task-dag.hash equals the hash of the current inputs (node specs/task-dag.js);
+//   - the planner, run now into a temporary file, passes and gives a file byte-identical to jira/plan.csv;
+//   - every executable card has a brief, a plan row and a Jira status, and its brief depends_on equals the DAG edges.
 //
 // Usage:
-//   node tools/agents/ready.js                  list ready tasks (tier, sprint, plan start order) and write prompts
+//   node tools/agents/ready.js                  list ready cards (sprint, plan start order) and write prompts
 //   node tools/agents/ready.js --max 3          only the first 3
-//   node tools/agents/ready.js --tier 1         only tier-1 tasks
-//   node tools/agents/ready.js --worktrees      also create one git worktree per ready task on branch task/<ID>
-//   node tools/agents/ready.js --blocked        show every To Do task that is not ready and what it waits for
+//   node tools/agents/ready.js --release 3.0    only cards of that release
+//   node tools/agents/ready.js --worktrees      also create one git worktree per ready card on branch task/<ID>
+//   node tools/agents/ready.js --blocked        show every To Do card that is not ready and what it waits for
 //
 // Prompts go to tools/agents/out/prompts/<ID>.md; worktrees go to ../sw-wt/<ID> (from this repo, base main).
-// Tasks of module v1 (V1-01..V1-08, which change the v1 repository) are out of scope for agents and never offered;
-// no v2 task depends on them (checked on every run).
 'use strict';
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { ROOT, plan, brief, taskIds } = require('../jira/lib');
+const { ROOT, read, plan, brief, taskIds } = require('../jira/lib');
 
 const STATUS_FILE = path.join(ROOT, 'tools/agents/out/jira-status.json');
 const OUT = path.join(ROOT, 'tools/agents/out/prompts');
 const WT_ROOT = path.resolve(ROOT, '..', 'sw-wt');
-const V1_REPO = path.resolve(ROOT, '..', 'softwater-backend');   // next to the main checkout (D-086)
+const V1_REPO = path.resolve(ROOT, '..', 'softwater-backend');   // next to the main checkout (D-086), read-only
 const CLAIM_LABELS = ['agent-claimed', 'agent-blocked'];
-// Inputs a brief needs only part-way, not to start (the brief says so); the prompt warns instead of the task waiting.
-const LATE_INPUTS = {
-  'TM-05': { 'EXT-6': 'needed only for gate HG-4, the last acceptance item (brief Preconditions)' },
-  'INV-9': { 'EXT-1': 'needed only for the golden-master part of INV-9.4; the rest proceeds (brief Preconditions)' },
-};
+const HAND_BUILT = ['PI3-00', 'PI3-00R'];                         // never offered (spec 11 §0 "PI3-00 bootstrap")
 // Subtask-level links that are not in depends_on (Jira link T0-SPIKE-C blocks PI-01.2).
 const SUBTASK_DEPS = { 'PI-01': [{ sub: 'PI-01.2', dep: 'T0-SPIKE-C', why: 'creates PostgresTestContainer with the Testcontainers 2 names T0-SPIKE-C records in S0-15 (A-PLT-07)' }] };
 
-// External inputs EXT-n (spec 08, generated table): an input exists when docs/inputs/EXT-n.md is committed.
-function externalInputs() {
-  const sec = (require('../jira/lib').read('specs/08-delivery-plan.md').split('<!-- GENERATED:ext -->')[1] || '').split('<!-- /GENERATED:ext -->')[0];
-  const need = {};
-  for (const line of sec.split('\n')) {
-    const c = line.split('|').map(x => x.trim());
-    if (!/^EXT-\d+$/.test(c[1] || '')) continue;
-    for (const id of c[4].split(',').map(x => x.trim()).filter(Boolean)) (need[id] = need[id] || []).push(c[1]);
+// ---- small csv reader (quoted fields)
+function rows(rel) {
+  const text = read(rel); const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); out.push(row); row = []; cur = ''; } else cur += c;
   }
-  if (!Object.keys(need).length) throw new Error('no EXT table found in specs/08-delivery-plan.md');
-  return need;
+  if (cur || row.length) { row.push(cur); out.push(row); }
+  const [h, ...rest] = out.filter(r => r.length > 1 || r[0]);
+  return rest.map(r => Object.fromEntries(h.map((k, i) => [k, (r[i] || '').trim()])));
 }
-const hasInput = ext => fs.existsSync(path.join(ROOT, 'docs/inputs', ext + '.md'));
+// today's calendar date in Asia/Colombo (UTC+05:30, no daylight saving)
+const colomboDate = (ms = Date.now()) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10);
+const TODAY = process.env.SW_TODAY || colomboDate();   // SW_TODAY: test override only
+
+function refuse(msg) { const e = new Error('READY REFUSED: ' + msg); e.refused = true; throw e; }
+
+// ---- the gates of spec 11 §0; returns the DAG and milestone maps
+function gates(statusOf) {
+  const slices = rows('specs/sw3-slices.csv');
+  const open = slices.filter(s => s.status !== 'WRITTEN');
+  if (open.length) refuse(`slice(s) not WRITTEN: ${open.map(s => s.slice).join(', ')}`);
+  if (!fs.existsSync(path.join(ROOT, 'specs/sw3-dispatch-approval.md'))) refuse('specs/sw3-dispatch-approval.md is missing (the user has not approved release)');
+  for (const id of HAND_BUILT) if (statusOf(id) !== 'Done') refuse(`${id} is ${statusOf(id) || 'not in Jira'}; it must be Done before dispatch`);
+  const want = read('specs/task-dag.hash').trim(), have = require('../../specs/dag-hash').dagHash();
+  if (want !== have) refuse('specs/task-dag.hash does not match the current inputs: run node specs/task-dag.js and node specs/plan.js --write, then commit');
+  const tmp = path.join(os.tmpdir(), `sw-plan-${process.pid}.csv`);
+  try { execFileSync(process.execPath, [path.join(ROOT, 'specs/plan.js'), '--out=' + tmp], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }); }
+  catch (e) { refuse('the planner fails:\n' + String(e.stderr || e.message)); }
+  const fresh = fs.readFileSync(tmp, 'utf8'); fs.unlinkSync(tmp);
+  if (fresh !== fs.readFileSync(path.join(ROOT, 'jira/plan.csv'), 'utf8')) refuse('jira/plan.csv is stale: run node specs/plan.js --write and commit');
+  const dag = new Map(rows('specs/task-dag.csv').map(r => [r.task_id, r.prerequisites.split(/\s+/).filter(Boolean)]));
+  const ms = new Map(rows('specs/sw3-milestones.csv').map(r => [r.milestone, r]));
+  const act = new Map(rows('specs/sw3-actuals.csv').map(r => [r.milestone, r]));
+  const cm = new Map(rows('specs/sw3-card-milestones.csv').map(r => [r.card, r]));
+  return { dag, ms, act, cm };
+}
+const list = v => (v || '').split(';').map(x => x.trim()).filter(Boolean);
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join(' ') === [...b].sort().join(' ');
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i < 0 ? null : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 
-const isV1 = t => t.b.module === 'v1';
-
 function load() {
   if (!fs.existsSync(STATUS_FILE)) { console.error('missing tools/agents/out/jira-status.json: run node tools/jira/status.js first'); process.exit(2); }
   const st = JSON.parse(fs.readFileSync(STATUS_FILE, 'utf8'));
+  const g = gates(id => (st.tasks[id] || {}).status);
   const P = Object.fromEntries(plan().map(p => [p.id, p]));
-  const tasks = taskIds().map(id => {
+  const briefs = new Set(taskIds());
+  const tasks = [...g.dag.keys()].map(id => {
+    if (!briefs.has(id)) refuse(`${id}: in the executable graph but has no brief jira/tasks/${id}.md`);
     const b = brief(id), s = st.tasks[id];
-    if (!s) throw new Error(`${id}: no Jira status in jira-status.json`);
-    if (!P[id]) throw new Error(`${id}: not in jira/plan.csv`);
+    if (!s) refuse(`${id}: no Jira status in jira-status.json`);
+    if (!P[id]) refuse(`${id}: not in jira/plan.csv`);
+    if (!sameSet(b.dependsOn, g.dag.get(id))) refuse(`${id}: brief depends_on [${b.dependsOn}] differs from the DAG [${g.dag.get(id)}]`);
     return { id, b, p: P[id], key: s.key, status: s.status, labels: s.labels || [] };
   });
-  return { st, tasks, by: Object.fromEntries(tasks.map(t => [t.id, t])) };
+  return { st, g, tasks, by: Object.fromEntries(tasks.map(t => [t.id, t])) };
 }
 
-function classify({ tasks, by }) {
-  const ready = [], blocked = [], excluded = [], ext = externalInputs();
+// date gates of a card on TODAY (Asia/Colombo): client inputs it needs, and its on_date event
+function dateWaits(id, g) {
+  const out = [], r = g.cm.get(id);
+  if (!r) return out;
+  for (const n of list(r.needs)) if (TODAY < g.ms.get(n).date) out.push(`${n} (from ${g.ms.get(n).date})`);
+  for (const d of list(r.deliverable)) {
+    const m = g.ms.get(d);
+    if (m.rule !== 'on_date') continue;
+    const date = g.act.has(d) ? colomboDate(Date.parse(g.act.get(d).actual_at)) : m.date;
+    if (TODAY < date) out.push(`${d} (on ${date})`);
+  }
+  return out;
+}
+// start_by cards whose date has passed while they are still To Do (a missed start is reported, not hidden)
+function missedStarts({ tasks, g }) {
+  const out = [];
+  for (const t of tasks) for (const d of list((g.cm.get(t.id) || {}).deliverable)) {
+    const m = g.ms.get(d);
+    if (m.rule === 'start_by' && TODAY > m.date && t.status === 'To Do') out.push(`MISSED START ${t.id} (${t.key}): ${d} was ${m.date}`);
+  }
+  return out;
+}
+
+function classify({ tasks, by, g }) {
+  const ready = [], blocked = [];
   for (const t of tasks) {
-    if (isV1(t)) { excluded.push(t); continue; }
-    const v1dep = t.b.dependsOn.filter(d => isV1(by[d]));
-    if (v1dep.length) throw new Error(`${t.id} depends on out-of-scope v1 task(s) ${v1dep.join(', ')}`);
-    if (t.status !== 'To Do') continue;
+    if (HAND_BUILT.includes(t.id) || t.status !== 'To Do') continue;
     const claim = t.labels.filter(l => CLAIM_LABELS.includes(l));
-    const late = LATE_INPUTS[t.id] || {};
-    const waits = [...t.b.dependsOn.filter(d => by[d].status !== 'Done'),
-      ...(ext[t.id] || []).filter(e => !late[e] && !hasInput(e)).map(e => e + ' (docs/inputs/' + e + '.md)')];
+    const waits = [...g.dag.get(t.id).filter(d => by[d].status !== 'Done'), ...dateWaits(t.id, g)];
     if (claim.length || waits.length) blocked.push({ t, claim, waits }); else ready.push(t);
   }
-  const ord = (a, b) => (+a.p.tier - +b.p.tier) || (+a.p.sprint.slice(1) - +b.p.sprint.slice(1)) || (a.p.start - b.p.start) || a.id.localeCompare(b.id);
+  const sp = p => (p.sprint === 'DONE' ? 0 : +p.sprint.slice(1));
+  const ord = (a, b) => (sp(a.p) - sp(b.p)) || (a.p.start - b.p.start) || a.id.localeCompare(b.id);
   ready.sort(ord);
   blocked.sort((x, y) => ord(x.t, y.t));
-  return { ready, blocked, excluded };
+  return { ready, blocked, excluded: [] };
 }
 const wtPath = t => path.join(WT_ROOT, t.id);
 
 function notes(t, by) {
   const out = [];
   for (const s of SUBTASK_DEPS[t.id] || []) out.push(`Subtask ${s.sub} starts only after ${s.dep} is Done (now: ${by[s.dep].status}); it ${s.why}. If it is not Done when you reach ${s.sub}, stop after the previous subtask, open the PR as a draft and follow STOP-AND-ASK.`);
-  for (const [e, why] of Object.entries(LATE_INPUTS[t.id] || {})) out.push(`External input ${e} (docs/inputs/${e}.md) is ${hasInput(e) ? 'present' : 'MISSING'}: ${why}. If it is missing when you need it, follow STOP-AND-ASK.`);
   return out.length ? '\n## Notes from the dispatcher\n\n' + out.map(x => '- ' + x).join('\n') + '\n' : '';
 }
 
@@ -126,14 +180,14 @@ function prompt(t, st, by, { orchestrated = false } = {}) {
   const subs = t.b.subtasks.length ? t.b.subtasks.map((s, i) => `${i + 1}. ${s.id}: ${s.summary}`).join('\n') : '(none: the task is one unit)';
   return `# Task ${t.id} (${t.key}): ${t.b.summary}
 
-You are a coding agent working on task **${t.id}** of the Softwater v2 rewrite. Follow \`AGENTS.md\` in the v2 repository
+You are a coding agent working on task **${t.id}** of Softwater 3.0 (the v2 repository). Follow \`AGENTS.md\` in the v2 repository
 root exactly; it overrides anything here that conflicts with it.
 
 - Work in: ${repo}, branch \`task/${t.id}\`.
 - v1 repository (read-only): \`V1_REPO=${V1_REPO.split(path.sep).join('/')}\`; set it in your shell before running \`node tools/lint-briefs.js\`.
 - Source of truth: \`jira/tasks/${t.id}.md\` in the v2 repository (read it in full before writing code; never edit it).
 - Spec: \`${t.b.spec}\` sections ${t.b.specSections.join(', ')}.
-- Jira: ${t.key} (tier ${t.p.tier}, sprint ${t.p.sprint}, due ${t.p.due}, estimate ${t.b.estimate} d).
+- Jira: ${t.key} (release ${t.p.release}, sprint ${t.p.sprint}, due ${t.p.due}, estimate ${t.b.estimate} d).
 - Dependencies (all Done when this prompt was made, status export ${st.generatedAt}): ${t.b.dependsOn.join(', ') || 'none'}.
 
 ## Subtasks, in order (one commit each, message "${t.id}.n: <summary>")
@@ -162,18 +216,22 @@ function worktree(t) {
 }
 
 if (require.main === module) {
-  const data = load();
-  let { ready, blocked, excluded } = classify(data);
-  const tier = opt('--tier');
-  if (tier && tier !== true) { ready = ready.filter(t => t.p.tier === tier); blocked = blocked.filter(x => x.t.p.tier === tier); }
+  let data;
+  try { data = load(); } catch (e) { if (e.refused) { console.error(e.message); process.exit(3); } throw e; }
+  let { ready, blocked } = classify(data);
+  const rel = opt('--release');
+  if (rel && rel !== true) { ready = ready.filter(t => t.p.release === rel); blocked = blocked.filter(x => x.t.p.release === rel); }
   const max = +opt('--max') || 0;
   if (max) ready = ready.slice(0, max);
 
   const counts = {}; for (const t of data.tasks) counts[t.status] = (counts[t.status] || 0) + 1;
-  console.log(`status export ${data.st.generatedAt} | ${Object.entries(counts).map(([s, n]) => `${s} ${n}`).join(' | ')} | ready ${ready.length} | waiting ${blocked.length} | out of scope (v1) ${excluded.length}`);
+  console.log(`status export ${data.st.generatedAt} | today ${TODAY} (Asia/Colombo) | ${Object.entries(counts).map(([s, n]) => `${s} ${n}`).join(' | ')} | ready ${ready.length} | waiting ${blocked.length}`);
+  for (const l of missedStarts(data)) console.log(l);
+  // compliance lines of the planner (late extract, spec 11 §0 "Missed window")
+  for (const l of execFileSync(process.execPath, [path.join(ROOT, 'specs/plan.js')], { cwd: ROOT, encoding: 'utf8' }).split('\n')) if (l.startsWith('COMPLIANCE ')) console.log(l);
 
   if (opt('--blocked')) {
-    for (const { t, claim, waits } of blocked) console.log(`  ${t.id.padEnd(11)} T${t.p.tier} ${t.p.sprint.padEnd(4)} ${claim.length ? 'claimed: ' + claim.join(',') : 'waits for: ' + waits.join(', ')}`);
+    for (const { t, claim, waits } of blocked) console.log(`  ${t.id.padEnd(11)} ${t.p.release.padEnd(6)} ${t.p.sprint.padEnd(4)} ${claim.length ? 'claimed: ' + claim.join(',') : 'waits for: ' + waits.join(', ')}`);
     process.exit(0);
   }
 
@@ -184,7 +242,7 @@ if (require.main === module) {
     fs.writeFileSync(path.join(OUT, t.id + '.md'), prompt(t, data.st, data.by));
     let wt = '';
     if (opt('--worktrees')) { try { wt = ' | ' + worktree(t); } catch (e) { wt = ' | worktree FAILED: ' + e.message.split('\n')[0]; } }
-    console.log(`  ${t.id.padEnd(11)} ${t.key.padEnd(7)} T${t.p.tier} ${t.p.sprint.padEnd(4)} due ${t.p.due} ${t.b.estimate}d${wt}`);
+    console.log(`  ${t.id.padEnd(11)} ${t.key.padEnd(7)} ${t.p.release.padEnd(6)} ${t.p.sprint.padEnd(4)} due ${t.p.due} ${t.b.estimate}d${wt}`);
   }
   if (ready.length) {
     const ex = ready[0];
@@ -193,4 +251,4 @@ if (require.main === module) {
     console.log(`  cd ${wtPath(ex)} && codex "$(cat ${path.join(OUT, ex.id + '.md').replace(/\\/g, '/')})"`);
   }
 }
-module.exports = { load, classify, prompt, externalInputs, worktree, wtPath };
+module.exports = { load, classify, prompt, worktree, wtPath, gates, dateWaits, missedStarts };

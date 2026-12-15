@@ -8,17 +8,21 @@ const SITE = process.env.JIRA_SITE || 'https://thevindu-senanayake.atlassian.net
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const csv = rel => read(rel).trim().split('\n').slice(1).map(l => l.split(','));
 
-const SPRINT_NAME = {
-  S1: 'S1 (Nov 16-22)', S2: 'S2 (Nov 23-29)', S3: 'S3 (Nov 30-Dec 6)', S4: 'S4 (Dec 7-13)', S5: 'S5 (Dec 14-20)',
-  S6: 'S6 (Dec 21-27)', S7: 'S7 (Dec 28-31)', S8: 'S8 (Jan 4-10)', S9: 'S9 (Jan 11-17)', S10: 'S10 (Jan 18-24)',
-  S11: 'S11 (Jan 25-31)', S12: 'S12 (Feb 1-7)', S13: 'S13 (Feb 8-14)', S14: 'S14 (Feb 15-21)', S15: 'S15 (Feb 22-28)',
-  S16: 'S16 (Mar 1-7)', S17: 'S17 (Mar 8-14)',
-};
-// Jira sprint ids of board 3 (S1=3 ... S17=19)
-const SPRINT_ID = Object.fromEntries(Object.keys(SPRINT_NAME).map((s, i) => [s, i + 3]));
+// 3.0 weekly sprints (D-S3-158): W01 = Mon 14 Dec 2026 .. Sun 20 Dec 2026 (Asia/Colombo), then every 7 days
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SPRINT_NAME = {};
+for (let n = 1; n <= 30; n++) {
+  const a = new Date(Date.UTC(2026, 11, 14 + 7 * (n - 1))), b = new Date(a.getTime() + 6 * 864e5);
+  const d = x => `${MON[x.getUTCMonth()]} ${x.getUTCDate()}`;
+  const w = 'W' + String(n).padStart(2, '0');
+  SPRINT_NAME[w] = `${w} (${d(a)}-${a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : d(b)})`;
+}
+// Jira sprint ids of the SW2 board (36), written when the sprints are created (jira/sprint-ids.csv: sprint,id)
+const SPRINT_ID = fs.existsSync(path.join(ROOT, 'jira/sprint-ids.csv'))
+  ? Object.fromEntries(csv('jira/sprint-ids.csv').map(c => [c[0], +c[1]])) : {};
 
 function plan() {
-  return csv('jira/plan.csv').map(c => ({ id: c[0], epic: c[1], tier: c[2], sprint: c[3], due: c[4], stream: c[5], start: +c[6], finish: +c[7] }));
+  return csv('jira/plan.csv').map(c => ({ id: c[0], epic: c[1], release: c[2], sprint: c[3], due: c[4], stream: c[5], start: +c[6], finish: +c[7] }));
 }
 function keys() { return Object.fromEntries(csv('jira/keys.csv').map(c => [c[0], c[1]])); }
 function subtaskKeys() { return Object.fromEntries(csv('jira/subtask-keys.csv').map(c => [c[0], c[1]])); }
@@ -43,13 +47,17 @@ function brief(id) {
     if (c.length >= 6 && /^[A-Z][A-Z0-9-]*\.\d+$/.test(c[1])) table[c[1]] = { summary: c[2], estimate: c[3], check: c[4] };
   }
   return {
-    id, fm, body: m[2], summary: g('summary'), epic: g('epic'), module: g('module'), tier: g('tier'), sprint: g('sprint'),
+    id, fm, body: m[2], summary: g('summary'), epic: g('epic'), module: g('module'), release: g('release'), sprint: g('sprint'),
     due: g('due'), estimate: g('estimate_days'), spec: g('spec'), specSections: list(g('spec_sections')),
     dependsOn: list(g('depends_on')), blocks: list(g('blocks')), labels: list(g('labels')),
     contracts: list(g('contracts')), schemaFiles: list(g('schema_files')), subtasks: subs, subtaskTable: table,
     zeroOverlap: /Zero overlap: each subtask starts after the one above passes its acceptance check\./.test(raw),
   };
 }
-function taskIds() { return fs.readdirSync(path.join(ROOT, 'jira/tasks')).filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, '')).sort(); }
+// the cards of the 3.0 executable graph (specs/task-dag.csv); v1 briefs of the old project SW are left out
+function taskIds() {
+  const dag = new Set(csv('specs/task-dag.csv').map(c => c[0]));
+  return fs.readdirSync(path.join(ROOT, 'jira/tasks')).filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, '')).filter(id => dag.has(id)).sort();
+}
 
 module.exports = { ROOT, SITE, read, csv, plan, keys, subtaskKeys, brief, taskIds, SPRINT_NAME, SPRINT_ID };

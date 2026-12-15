@@ -1,14 +1,14 @@
 ---
 id: T0-SPIKE-D
 summary: Spike D: Hibernate 7 converter, ddl validate, JdbcClient, per-module Flyway, tenant datasource
-epic: SW-2
+epic: SW2-1
 module: platform
-tier: 1
-sprint: S1
-due: 2026-11-20
+release: 3.0
+sprint: DONE
+due: DONE
 estimate_days: 1.5
 depends_on: [T0-SPIKE-A]
-blocks: [BILL-08, LG-3, LG-5, LG-7, PI-02, PI-03, PI-04, PI-09]
+blocks: [PI-02, PI-03, PI-04]
 labels: [v2-rewrite, platform, spike]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["3.0", "3.3", "4.3", "4.7", "6 T0-SPIKE-D"]

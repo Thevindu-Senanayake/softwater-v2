@@ -20,9 +20,10 @@ const code = xs => xs.length ? xs.map(x => '`' + x + '`').join(', ') : 'none';
 function taskDescription(id) {
   const b = brief(id), p = P[id];
   if (!p) throw new Error(`${id}: not in jira/plan.csv`);
-  const tier = p.tier === '1' ? '1 (release candidate, 2026-12-31)' : '2 (post-RC projection, target 2027-03-12; sprint and due re-planned at REL-04)';
+  // 3.0 (D-S3-158): sprint and due come from the plan; a DONE card has neither
+  const when = p.due === 'DONE' ? '**Sprint:** done before the 3.0 plan' : `**Sprint:** ${SPRINT_NAME[p.sprint]} | **Due:** ${p.due}`;
   const header = [
-    `**Task ID:** ${id} | **Tier:** ${tier} | **Sprint:** ${SPRINT_NAME[p.sprint]} | **Due:** ${p.due}${p.tier === '1' ? '' : ' (projected)'} | **Estimate:** ${b.estimate} d | **Module:** ${b.module}`,
+    `**Task ID:** ${id} | **Release:** ${p.release} | ${when} | **Estimate:** ${b.estimate} d | **Module:** ${b.module}`,
     `**Blocked by (task ids):** ${b.dependsOn.join(', ') || 'none'} | **Blocks:** ${b.blocks.join(', ') || 'none'} (Jira "Blocks" links mirror these; find a task by its label task-<id>)`,
     `**Brief (source of truth):** \`softwater-backend-v2/jira/tasks/${id}.md\` | **Spec:** \`${b.spec}\` sections ${b.specSections.join(', ')}`,
     `**Contracts:** ${code(b.contracts)} | **Schema files:** ${code(b.schemaFiles)}`,

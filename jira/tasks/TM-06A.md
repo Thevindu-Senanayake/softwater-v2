@@ -1,14 +1,14 @@
 ---
 id: TM-06A
 summary: Migration engine: tools/migrate CLI, migration-lib, CSV mapping, transforms, ids, coverage IT
-epic: SW-8
+epic: SW2-16
 module: migration
-tier: 2
-sprint: S10
-due: 2027-01-19
+release: 3.0
+sprint: W04
+due: 2027-01-04
 estimate_days: 5
 depends_on: [PI-02, TM-03]
-blocks: [CUST-15, INV-9, LG-12, PI-17, TM-06B, TM-07, TM-08, TM-09]
+blocks: [TM-08]
 labels: [v2-rewrite, migration]
 spec: specs/07-testing-and-migration.md
 spec_sections: ["3.1", "3.2", "3.3", "3.4", "3.4.1", "3.5", "9.2 TM-06A"]

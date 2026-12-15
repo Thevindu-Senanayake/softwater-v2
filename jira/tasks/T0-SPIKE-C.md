@@ -1,14 +1,14 @@
 ---
 id: T0-SPIKE-C
 summary: Spike C: Spring Batch 6 tenancy and control, retry API, Testcontainers 2
-epic: SW-2
+epic: SW2-1
 module: platform
-tier: 1
-sprint: S1
-due: 2026-11-20
+release: 3.0
+sprint: DONE
+due: DONE
 estimate_days: 1.5
 depends_on: [T0-SPIKE-A]
-blocks: [BILL-08, BILL-09, BILL-10, LG-6, LG-8, PI-02, TM-01]
+blocks: [PI-02, TM-01]
 labels: [v2-rewrite, platform, spike]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["6 T0-SPIKE-C"]

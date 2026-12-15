@@ -1,14 +1,14 @@
 ---
 id: T0-SPIKE-B
 summary: Spike B: Spring Modulith 2 verification, named interfaces and event delivery classes
-epic: SW-2
+epic: SW2-1
 module: platform
-tier: 1
-sprint: S1
-due: 2026-11-20
+release: 3.0
+sprint: DONE
+due: DONE
 estimate_days: 1
 depends_on: [T0-SPIKE-A]
-blocks: [BILL-01, CUST-1, INV-1, NOT-1, PI-01, PI-06, TM-02]
+blocks: [CUST-1, PI-01, PI-06]
 labels: [v2-rewrite, platform, spike]
 spec: specs/01-platform-and-identity.md
 spec_sections: ["2.1", "4.8", "4.14", "6 T0-SPIKE-B"]
