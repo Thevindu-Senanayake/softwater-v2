@@ -80,3 +80,6 @@ FakeSettlementModification,SettlementModification,receipts,RC6-01,ADD
 FakeAgencyTopUpRequests,AgencyTopUpRequests,receipts,RC6-01,ADD
 FakeAgencyWalletHandler,AgencyWalletHandler,receipts,RC6-01,ADD
 FakeSupplierRefundHandler,SupplierRefundHandler,receipts,RC6-01,ADD
+FakeSupplierQuery,SupplierQuery,suppliers,SU7-01,ADD
+FakeSupplierLiabilities,SupplierLiabilities,suppliers,SU7-01,ADD
+FakeCommonSupplier,CommonSupplier,suppliers,SU7-01,ADD

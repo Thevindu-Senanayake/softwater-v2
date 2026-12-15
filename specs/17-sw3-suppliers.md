@@ -291,7 +291,7 @@ purchasing and PV slices already list them.
 | SU7-05 | `SupplierLiabilities`: recognition, lock, settle, restore, status, lock order (§4.2–§4.4) | 2.5 | SU7-03, L3-05 |
 | SU7-06 | Party handler with journal allocations: utilisation, transfer, adjustments, customer offset, reverse (§4.5) | 3.0 | SU7-05, L3-07, RC6-10 |
 | SU7-07 | Payment-time discount JV (§4.5) | 1.0 | SU7-05, PI3-08 |
-| SU7-08 | Supplier return and refund hooks; opening item handler (§4.6–§4.8) | 1.5 | SU7-05, L3-09 |
+| SU7-08 | Supplier return and refund hooks; opening item handler (§4.6–§4.8) | 1.5 | SU7-05, L3-09, RC6-01 |
 | SU7-09 | Profile, statement, settlement history, reconciliation; the §4.10 reports | 2.0 | SU7-05, L3-10 |
 | SU7-10 | Reconcile the Priority 02 Supplier Fields register into validation and the CSV template | 0.5 | SU7-04; Priority 02 registers |
 | SU7-11 | E2E, concurrency and hardening | 1.5 | SU7-06, SU7-07, SU7-08, SU7-09 |

@@ -72,3 +72,6 @@ FakeSettlementModification,SettlementModification,receipts,RC6-01,com.softwater.
 FakeAgencyTopUpRequests,AgencyTopUpRequests,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeAgencyTopUpRequests.java
 FakeAgencyWalletHandler,AgencyWalletHandler,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeAgencyWalletHandler.java
 FakeSupplierRefundHandler,SupplierRefundHandler,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeSupplierRefundHandler.java
+FakeSupplierQuery,SupplierQuery,suppliers,SU7-01,com.softwater.suppliers.testfixtures,app/src/testFixtures/java/com/softwater/suppliers/testfixtures/FakeSupplierQuery.java
+FakeSupplierLiabilities,SupplierLiabilities,suppliers,SU7-01,com.softwater.suppliers.testfixtures,app/src/testFixtures/java/com/softwater/suppliers/testfixtures/FakeSupplierLiabilities.java
+FakeCommonSupplier,CommonSupplier,suppliers,SU7-01,com.softwater.suppliers.testfixtures,app/src/testFixtures/java/com/softwater/suppliers/testfixtures/FakeCommonSupplier.java
