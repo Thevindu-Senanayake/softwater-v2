@@ -1,0 +1,20 @@
+milestone,date,kind,rule,source
+3.0,2027-01-31,release,finish_by,full core operational scope go-live; PO3 1.1; user decision Option C 2026-12-14
+3.1-P1,2027-02-28,release,finish_by,client baseline
+3.1-P2,2027-03-31,release,finish_by,client baseline
+COA Master from client,2027-01-02,client input,available_from,PO2 A1 / PO3 1.2 "before 2 January"; planning value = the 2nd
+AE Master from client,2027-01-06,client input,available_from,PO2 A1 / PO3 1.2 "before 6 January"; planning value = the 6th
+Priority 02 registers from client,2027-01-08,client input,available_from,PO3 1.2 "by 8 January"; binds reconciliation cards only
+Priority 03 documents from client,2027-01-15,client input,available_from,PO3 1.2 "by 15 January"; binds reconciliation and layout cards only
+Organization list,2027-01-05,deliverable,finish_by,PO2 B5: developer extracts and PO confirms
+Province District Division mapping from client,2027-01-05,client input,available_from,PO2 B5: PO supplies and confirms
+Address and postal master,2027-01-05,deliverable,finish_by,PO2 B5: extracted from the current system
+Item master draft,2027-01-05,deliverable,on_date,PO3 R7 "on 5 January"; complete earlier if possible
+Item master approval from client,2027-01-12,client input,available_from,PO3 R7 "by 12 January"
+Backup and recovery policy,2027-01-05,deliverable,finish_by,PO3 1.3 proposal for PO approval
+Manual opening balance window,2027-01-02,deliverable,finish_by,PO4 Q1: entry facility available by 2 January; orgs enter 2-8 Jan effective 1 Jan
+Integrated testing start,2027-01-11,event,start_by,PO3 1.1 "from 11 January"
+Readiness review,2027-01-24,deliverable,on_date,PO3 1.5
+Extract,2027-01-01,deliverable,on_date,PO2 B6 (after the 31 Dec cut-off)
+Reconciliation report,2027-01-10,deliverable,finish_by,PO2 B6; staged per analysis row 13
+PO sign-off,2027-01-17,deliverable,finish_by,PO2 B6

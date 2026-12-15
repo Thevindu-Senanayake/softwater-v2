@@ -1,0 +1,36 @@
+# Tables exempt from schema-check rule 3 (org_id uuid not null + platform.enable_tenant_rls) and rule 6 (hand-written policy).
+# Format: <schema>.<table>   # reason. One table per line. Each module spec/patcher appends its own entries.
+
+# --- platform (schema/platform) ---
+platform.permission                       # global lookup, read-only for softwater_app
+platform.app_restriction                  # grant_app restriction registry, no tenant
+platform.audit_log                        # nullable org_id, hand-written policy (null org on insert), append-only
+platform.event_publication                # Spring Modulith registry, technical
+platform.event_publication_archive        # Spring Modulith registry, technical
+platform.batch_job_instance               # Spring Batch repository, technical
+platform.batch_job_execution
+platform.batch_job_execution_params
+platform.batch_step_execution
+platform.batch_step_execution_context
+platform.batch_job_execution_context
+outbox.event                              # nullable org_id, hand-written policy
+migration.run                             # tooling schema, no privileges for softwater_app
+migration.id_map
+migration.checkpoint
+migration.anomaly
+migration.org_state
+ops.drill_marker
+
+# --- identity (schema/identity) ---
+identity.org                              # tenant key is the primary key, no org_id column, hand-written policy
+identity.app_user                         # org_id nullable (ADMIN, OBSERVER); standard policy via enable_tenant_rls
+identity.package                          # global reference data
+identity.bill_print_field                 # global reference data
+identity.complaint_category               # global reference data (integer id, D-069)
+identity.complaint_solution               # global reference data
+identity.complaint_work_order_action      # global reference data
+identity.account_code_type                # global reference data
+
+# --- inventory / notifications (schema/inventory, schema/notifications) ---
+inventory.unit                            # global reference data (spec 05 s2): no org_id, written by META_FULL only
+notifications.processed_event             # consumer idempotency registry keyed by (consumer, event_id), technical, no tenant data

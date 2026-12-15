@@ -1,0 +1,63 @@
+# Agent pull request guard (AGENTS.md sections 5, 8 and 9). Separate from ci.yml, which PI-01 creates and later tasks extend.
+# Optional repository variable V1_REPOSITORY (owner/name of the v1 repository) and, if that repository is private, secret
+# V1_REPO_TOKEN (read-only token for it): with them, tools/lint-briefs.js also checks every $V1_REPO path a brief cites
+# (D-086). Without them that one check is skipped with a warning; briefs are protected paths, so run the full lint
+# locally (sibling v1 checkout) before a spec-change or maintenance pull request that changes a brief.
+name: agent-guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: agent-guard        # the required status check of the main ruleset (docs/agents/ruleset-main.json)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: v2
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}   # the branch itself, so commit trailers are checked, not a merge commit
+
+      - name: Check out the v1 repository (read-only)
+        if: ${{ vars.V1_REPOSITORY != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.V1_REPOSITORY }}
+          token: ${{ secrets.V1_REPO_TOKEN || github.token }}
+          path: v1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Task id, protected paths, environment files
+        working-directory: v2
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node tools/agents/pr-guard.js --base "origin/${{ github.base_ref }}"
+
+      - name: Brief lint
+        working-directory: v2
+        env:
+          V1_REPOSITORY: ${{ vars.V1_REPOSITORY }}
+        run: |
+          if [ -z "$V1_REPOSITORY" ]; then
+            echo "::warning::V1_REPOSITORY is not set: brief lint skips the v1 citation check (run node tools/lint-briefs.js locally)"
+            LINT_SKIP_V1=1 node tools/lint-briefs.js
+          else
+            V1_REPO="$GITHUB_WORKSPACE/v1" node tools/lint-briefs.js
+          fi
+
+      - name: Diff-decision registry
+        working-directory: v2
+        run: node tools/check-diff-decisions.js
+
+      - name: Task dependency graph
+        working-directory: v2
+        run: node specs/task-dag.js

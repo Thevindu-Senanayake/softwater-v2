@@ -1,0 +1,19 @@
+-- Tenant isolation via the platform helper (no hand-written policies). inventory.unit is global reference data (rls-exceptions.txt).
+call platform.enable_tenant_rls('inventory.product_category');
+call platform.enable_tenant_rls('inventory.product');
+call platform.enable_tenant_rls('inventory.document_sequence');
+call platform.enable_tenant_rls('inventory.purchase_order');
+call platform.enable_tenant_rls('inventory.purchase_order_detail');
+call platform.enable_tenant_rls('inventory.grn');
+call platform.enable_tenant_rls('inventory.stock_batch');
+call platform.enable_tenant_rls('inventory.product_stock');
+call platform.enable_tenant_rls('inventory.stock_movement');
+call platform.enable_tenant_rls('inventory.grn_return');
+call platform.enable_tenant_rls('inventory.grn_return_detail');
+call platform.enable_tenant_rls('inventory.gin');
+call platform.enable_tenant_rls('inventory.gin_detail');
+call platform.enable_tenant_rls('inventory.complaint');
+call platform.enable_tenant_rls('inventory.complaint_log');
+call platform.enable_tenant_rls('inventory.invoice');
+call platform.enable_tenant_rls('inventory.invoice_detail');
+call platform.enable_tenant_rls('inventory.invoice_installment');

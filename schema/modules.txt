@@ -1,0 +1,7 @@
+platform
+identity
+ledger
+customers
+inventory
+billing
+notifications

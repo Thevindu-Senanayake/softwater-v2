@@ -1,0 +1,129 @@
+task_id,spec,disposition,replaced_by,note
+T0-SPIKE-A,01,KEEP,,technical spike
+T0-SPIKE-B,01,KEEP,,technical spike
+T0-SPIKE-C,01,KEEP,,technical spike
+T0-SPIKE-D,01,KEEP,,technical spike
+T0-SPIKE-E,01,KEEP,,technical spike
+PI-01,01,KEEP,,repository skeleton (PR in flight)
+TF-1,01,AMEND,PI3-01,fakes re-cut by PI3-01 (new platform and identity contracts)
+PI-02,01,AMEND,,prerequisite PI3-01 added; platform V5 numbering file added by PI3-02
+PI-03,01,AMEND,,prerequisite PI3-01 added; Nic and MobileNumber kernel types
+PI-04,01,AMEND,PI3-04,split read/write RLS policies and org-set scope (spec 11 s4.3); brief rewritten before dispatch
+PI-05,01,AMEND,PI3-03,Softwater JWT validation instead of Firebase (spec 11 s4.1); brief rewritten before dispatch
+PI-06,01,KEEP,,
+PI-07,01,KEEP,,
+PI-08,01,KEEP,,
+PI-09,01,WITHDRAWN,PI3-02,
+PI-10,01,WITHDRAWN,PI3-05,
+PI-11,01,WITHDRAWN,PI3-06,
+PI-12,01,WITHDRAWN,PI3-06,
+PI-13,01,WITHDRAWN,PI3-03,
+PI-14,01,WITHDRAWN,OP15-04,outputs slice (spec 25): v1 bill print parameters replaced by pre-printed layout alignment offsets
+PI-15,01,WITHDRAWN,C2-03 C2-04,geography moves to spec 12; complaint data to SR slice
+PI-16,01,WITHDRAWN,PI3-12,
+PI-17,01,WITHDRAWN,PI3-11,
+PI-18,01,KEEP,,
+PI-19,01,KEEP,,
+PI-20,01,WITHDRAWN,L3-03 CB4-03,account masters: COA nodes for expense and income (slice 3); monetary accounts (slice 4)
+LG-1,02,KEEP,,ledger module skeleton
+TF-2,02,WITHDRAWN,L3-01,ledger fakes re-cut
+TF-4,05,WITHDRAWN,IN5-01 IV10-01,v2 inventory contract fakes; every consumer (BILL INV) is withdrawn and IN5-01 and IV10-01 remove both contracts
+LG-2,02,WITHDRAWN,L3-02,
+LG-3,02,WITHDRAWN,L3-05,
+LG-4,02,WITHDRAWN,L3-05,
+LG-5,02,WITHDRAWN,L3-10,
+LG-6,02,WITHDRAWN,L3-06 L3-07,
+LG-7,02,WITHDRAWN,L3-05,
+LG-8,02,WITHDRAWN,L3-07,
+LG-9,02,WITHDRAWN,L3-03,
+LG-10,02,WITHDRAWN,L3-13,
+LG-11,02,WITHDRAWN,L3-13,
+LG-12,02,WITHDRAWN,L3-11,
+LG-13,02,WITHDRAWN,L3-11,
+LG-14,02,WITHDRAWN,L3-13,
+CUST-1,03,KEEP,,customers module skeleton
+CUST-2,03,WITHDRAWN,C2-01,customers fakes delivered by C2-01 (06 §10 fake rule; review finding 43)
+CUST-3,03,WITHDRAWN,C2-07,
+CUST-4,03,WITHDRAWN,C2-06,
+CUST-5,03,WITHDRAWN,C2-05,
+CUST-6,03,WITHDRAWN,C2-07,
+CUST-7,03,WITHDRAWN,MB11-04 MB11-08 C2-08,meters and readings (slice 11); lifecycle API (C2-08)
+CUST-8,03,WITHDRAWN,C2-10,
+CUST-9,03,WITHDRAWN,MB11-04 SR13-06,meter replacement through the SR resolution (slice 13) and meter history (slice 11)
+CUST-10A,03,WITHDRAWN,IN5-07,loans; funds and recoveries become instalment plans (slice 5)
+CUST-10B,03,WITHDRAWN,IN5-06 IN5-07,concessions in goods invoices; plan jobs in instalment plans (slice 5)
+CUST-11,03,WITHDRAWN,IN5-07 IN5-08,instalment billing SPI; ReconnectionFee system invoice (slice 5)
+CUST-12,03,WITHDRAWN,C2-09 AG12-03 SU7-03 SR13-05,employees (C2-09); agents (slice 12); suppliers (slice 7); work order committee records (SR13-05); the v1 committee-member master and serving logs dropped (spec 12)
+CUST-13,03,WITHDRAWN,C2-12,
+CUST-14,03,WITHDRAWN,C2-01 MB11-01,billing SPI contracts and fakes (C2-01); meter events (MB11-01)
+CUST-15,03,WITHDRAWN,C2-11 MG16-04,migration rules (C2-11) and load (MG16-04); golden master does not apply to 3.0
+CUST-16,03,WITHDRAWN,C2-10,
+CUST-17,03,WITHDRAWN,C2-12,
+CUST-18,03,WITHDRAWN,IN5-07,fund categories become instalment plan configuration (slice 5)
+CUST-19,03,WITHDRAWN,C2-10,
+BILL-01,04,WITHDRAWN,MB11-01 MB11-02,meter and billing slice (spec 21): schema; RLS and module skeleton
+BILL-02,04,WITHDRAWN,MB11-03,meter and billing slice (spec 21): calculator value types; v1 quirk flags dropped
+BILL-03,04,WITHDRAWN,MB11-05,meter and billing slice (spec 21): billing months and dates from the Bill Task; v1 JS-date emulation dropped
+BILL-04,04,WITHDRAWN,MB11-06,meter and billing slice (spec 21): due/overdue; Normal/Red; late fee in the account run
+BILL-05,04,WITHDRAWN,MB11-06 IN5-07,meter and billing slice (spec 21): instalment billing in the account run through the instalment SPI
+BILL-06,04,WITHDRAWN,MB11-03 MB11-06,meter and billing slice (spec 21): bill calculation in billing.calc and the account run
+BILL-07,04,WITHDRAWN,MB11-05,meter and billing slice (spec 21): the bill run becomes the Bill Task
+BILL-08,04,WITHDRAWN,MB11-06,meter and billing slice (spec 21): account run with one post per account
+BILL-09,04,WITHDRAWN,MB11-06,meter and billing slice (spec 21): resume of failed accounts in the account run
+BILL-10,04,WITHDRAWN,MB11-10,meter and billing slice (spec 21): no bill-run cancel in 3.0; a posted bill is changed by bill correction
+BILL-11,04,WITHDRAWN,MB11-08,meter and billing slice (spec 21): reading acceptance and closure
+BILL-12,04,WITHDRAWN,RC6-04 RC6-07,meter and billing slice (spec 21): customer receipts and receipt reversal (receipts slice)
+BILL-13,04,WITHDRAWN,RC6-09,meter and billing slice (spec 21): unidentified receipts and matching (receipts slice)
+BILL-14,04,WITHDRAWN,RC6-09 AG12-05 AG12-06 AG12-08 PV9-06,meter and billing slice (spec 21): agency payments and wallets; subscription receipts (AG12-08); agency wallet refunds (PV9-06); subscription refunds deferred to Version 2 (spec 22 O2)
+BILL-15,04,WITHDRAWN,PV9-04 PV9-05 RC6-09,meter and billing slice (spec 21): vouchers (payment voucher slice); supplier refund receipts
+BILL-16,04,WITHDRAWN,CB4-04 L3-07,meter and billing slice (spec 21): fund transfers (cash and bank slice); interest by manual journal
+BILL-17,04,WITHDRAWN,IN5-06 IN5-07 IN5-08 L3-07,meter and billing slice (spec 21): concessions; instalments and connection fee (invoice slice); others by manual journal
+BILL-18,04,WITHDRAWN,C2-08 IN5-08,meter and billing slice (spec 21): reconnection in the lifecycle API; ReconnectionFee system invoice
+BILL-19,04,WITHDRAWN,PV9-04 L3-07,meter and billing slice (spec 21): no fund voucher in 3.0; payment voucher or manual journal
+BILL-20,04,WITHDRAWN,RC6-09,meter and billing slice (spec 21): income by grant/donation receipt; no credit invoice in 3.0
+BILL-21,04,WITHDRAWN,MB11-14 MG16-05,meter and billing slice (spec 21): meter and opening statement migration hooks and load
+BILL-22,04,WITHDRAWN,L3-03 L3-07 C2-07,meter and billing slice (spec 21): subledgers SPI; party adjustment; account subledgers
+BILL-23,04,WITHDRAWN,MB11-13 OP15-04,meter and billing slice (spec 21): billing lists and bill layouts
+BILL-24,04,WITHDRAWN,MB11-12 IN5-07,meter and billing slice (spec 21): Special Notes; instalment schedule; no bill discount in 3.0
+BILL-25,04,WITHDRAWN,L3-10 AG12-10,meter and billing slice (spec 21): basic statements and the Agency Wallet Report; v1 budget and production-cost reports are not in the 3.0 essential set
+BILL-26,04,WITHDRAWN,MB11-13 OP15-09,meter and billing slice (spec 21): billing dashboard data and the dashboards
+BILL-27A,04,WITHDRAWN,MB11-15,meter and billing slice (spec 21): billing E2E
+BILL-27B,04,WITHDRAWN,MB11-15 MG16-13,meter and billing slice (spec 21): billing E2E and system scenarios
+BILL-28,04,WITHDRAWN,,meter and billing slice (spec 21): golden-master capture and replay do not apply to 3.0 (as TM-04; TM-05; TM-09)
+BILL-29,04,WITHDRAWN,MB11-13 MB11-15 MG16-14,meter and billing slice (spec 21): audit; hardening and performance
+BILL-30,04,WITHDRAWN,MB11-14,meter and billing slice (spec 21): billing migration hooks replace the v1-to-v2 mapping rows
+BILL-31,04,WITHDRAWN,C2-10 L3-10 MB11-13,meter and billing slice (spec 21): customer read model; statements and billing lists
+INV-1,05,WITHDRAWN,IV10-01 IV10-02,inventory slice (spec 20)
+INV-2,05,WITHDRAWN,IV10-03,inventory slice (spec 20)
+INV-3,05,WITHDRAWN,IV10-06 IV10-14,inventory slice (spec 20)
+INV-4,05,WITHDRAWN,IV10-08 PU8-03 PU8-04,inventory and purchasing slices
+INV-5,05,WITHDRAWN,IV10-07 IV10-12,GRN return replaced by the PO3 R4 Supplier Return; GIN by GoodsIssueHandler
+INV-6,05,WITHDRAWN,IN5-04 IN5-06,invoice slice (spec 15)
+INV-7,05,WITHDRAWN,IN5-07,invoice slice (spec 15) instalment billing SPI
+INV-8,05,WITHDRAWN,SR13-01 SR13-02 SR13-03 SR13-04 SR13-05 SR13-06 SR13-07 SR13-08 SR13-09 SR13-10 SR13-11 SR13-12,service request slice (spec 23); the v1 complaint brief is replaced by the SR13 cards
+INV-9,05,WITHDRAWN,IV10-14 MG16-05,stock report by IV10-14; v1 stock history loaded by MG16-05 (load step 10)
+NOT-1,05,WITHDRAWN,NT14-01 NT14-02 NT14-03,notifications slice (spec 24): skeleton; sms_settings replaced by the event register
+NOT-2,05,WITHDRAWN,,notifications slice (spec 24): dropped: bill tasks and invoice batches show their own status (slices 5; 11)
+NOT-3,05,WITHDRAWN,NT14-04,notifications slice (spec 24): delivery engine kept and adapted
+NOT-4,05,WITHDRAWN,NT14-03 NT14-05 NT14-06 NT14-07 NT14-11,notifications slice (spec 24): templates and handlers; the Dialog adapter is PI3-13
+NOT-5,05,WITHDRAWN,,notifications slice (spec 24): dropped: password reset by OTP SMS (D-S3-01)
+NOT-6,05,WITHDRAWN,NT14-12,notifications slice (spec 24): E2E and hardening
+TM-07,07,WITHDRAWN,,migration slice (spec 26): no v1 ledger or stock rebuild; history to legacy_entry and stock starts empty
+TM-09,07,WITHDRAWN,,migration slice (spec 26): golden-master replay does not apply to 3.0
+TM-10,07,WITHDRAWN,MG16-15,migration slice (spec 26): 3.0 OpenAPI contract tests replace v1 compatibility
+TM-11A,07,WITHDRAWN,MG16-13,migration slice (spec 26): system scenarios from the slices acceptance
+TM-11B,07,WITHDRAWN,MG16-13,migration slice (spec 26): system scenarios from the slices acceptance
+TM-06B,07,WITHDRAWN,MG16-03,migration slice (spec 26): anomalies dry-run and reload folded into the engine card
+TM-12,07,WITHDRAWN,MG16-14,migration slice (spec 26): performance re-targeted to 3.0
+TM-13,07,WITHDRAWN,MG16-16,migration slice (spec 26): security suite on 3.0 permissions and RLS families
+TM-14,07,WITHDRAWN,MG16-17,migration slice (spec 26): resilience tests; DR drill evidence with the release plan
+TM-15,07,WITHDRAWN,MG16-11,migration slice (spec 26): per-org go-live cutover replaces the shadow run
+TM-02,07,WITHDRAWN,MG16-12,migration slice (spec 26): architecture and tenancy suites re-specified
+TM-04,07,WITHDRAWN,,migration slice (spec 26): golden-master capture does not apply to 3.0
+TM-05,07,WITHDRAWN,,migration slice (spec 26): golden-master scenarios do not apply to 3.0
+TM-06A,07,AMEND,MG16-03,migration slice (spec 26): engine kept and re-targeted to the 3.0 schemas
+TM-08,07,AMEND,MG16-09,migration slice (spec 26): reconciliation re-targeted to the 3.0 opening position
+REL-01,08,WITHDRAWN,RP17-08,release plan (spec 27): the v2 RC of 2026-12-31 no longer exists; 3.0 RC readiness and verification
+REL-02,08,WITHDRAWN,RP17-08,release plan (spec 27): 3.0 RC cut v3.0.0-rc1
+REL-03,08,WITHDRAWN,RP17-08,release plan (spec 27): 3.0 RC verification run
+REL-04,08,WITHDRAWN,RP17-09,release plan (spec 27): 3.0 go/no-go and go-live

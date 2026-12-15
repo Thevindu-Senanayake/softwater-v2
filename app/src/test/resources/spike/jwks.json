@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "use": "sig",
+      "alg": "RS256",
+      "kid": "spike-rsa",
+      "n": "0_XRMPjh8waL4Sg0aULZtUGMaOil3F_C8FdVIPDiADyHKDsHZNoNrjQkNH6CXbWe9dOD-F64XG5IN-DjmWzq7KTeQoc4po7ARy6aYHAY8B1M62-fzsfKFN5Do_QfKBAk2noLdmAhRMcGXB0ijAwI1Mn6DGmF9CvSPG7QPTNldHKZTjjhwqHYHpCCbSU1VhimqFwimxqH4GkrdsPYBYKM-ksVYXU0DB4OV3xnP3PudQIoJDn5xmLtTn3E1zZJoKb2S0tQ0O3jXuO4YPf_EbjyteML4yGkXfeTH9PhrDKSYQXa5UJ80Nqbv7B1851uP_nP6RCLcLqOeIAgdg0emA82LQ",
+      "e": "AQAB"
+    }
+  ]
+}

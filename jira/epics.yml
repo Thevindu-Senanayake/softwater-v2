@@ -1,0 +1,10 @@
+SW-1: { name: "v1 Stabilization", due: 2026-11-27 }
+SW-2: { name: "v2 Platform and Identity", due: 2026-12-31 }
+SW-3: { name: "v2 Testing and Golden-Master Harness", due: 2026-12-11 }
+SW-4: { name: "v2 Ledger", due: 2026-12-31 }
+SW-5: { name: "v2 Customers", due: 2026-12-31 }
+SW-6: { name: "v2 Inventory and Notifications", due: 2026-12-23 }
+SW-7: { name: "v2 Billing and Bill Run", due: 2026-12-31 }
+SW-8: { name: "v2 Data Migration and Reconciliation (post-RC)", due: 2027-03-12 }
+SW-9: { name: "v2 Shadow Run, Verification and Architecture Conformance (post-RC)", due: 2027-03-12 }
+SW-10: { name: "v2 Release Candidate and Cutover", due: 2026-12-31 }

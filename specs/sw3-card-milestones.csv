@@ -1,0 +1,29 @@
+card,release,needs,deliverable
+L3-12,3.0,COA Master from client,
+L3-14,3.0,AE Master from client,
+PI3-14,3.0,Priority 02 registers from client,
+PI3-15,3.0,Priority 03 documents from client,
+PI3-00R,3.0,,
+IN5-06,3.0,Item master approval from client,
+SU7-10,3.0,Priority 02 registers from client,
+PU8-08,3.0,Item master approval from client,
+IV10-04,3.0,,Item master draft
+IV10-05,3.0,Item master approval from client,
+IV10-08,3.0,Item master approval from client,
+OP15-11,3.0,Priority 03 documents from client,
+MG16-02,3.0,,Extract;Organization list;Address and postal master
+MG16-04,3.0,Province District Division mapping from client,
+MG16-18,3.0,,Manual opening balance window
+MG16-19,3.0,COA Master from client,
+MG16-07,3.0,COA Master from client,
+MG16-09,3.0,,Reconciliation report
+MG16-10,3.0,Item master approval from client,PO sign-off
+RP17-03,3.0,,Backup and recovery policy
+RP17-05,3.0,,Integrated testing start
+RP17-07,3.0,,Readiness review
+RP17-09,3.0,,
+RP17-10,3.1-P1,,
+NT14-11,3.0,Priority 03 documents from client,
+CB4-11,3.0,Priority 02 registers from client,
+MB11-16,3.0,Priority 02 registers from client,
+SR13-13,3.0,Priority 02 registers from client,

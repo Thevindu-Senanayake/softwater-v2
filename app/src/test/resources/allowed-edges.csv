@@ -1,0 +1,8 @@
+module,allowed_dependencies
+platform,""
+identity,"platform::api"
+ledger,"platform::api"
+customers,"platform::api,identity::api,identity::events"
+inventory,"platform::api,identity::api,ledger::api,customers::api"
+billing,"platform::api,identity::api,identity::events,ledger::api,ledger::events,customers::api,customers::events,inventory::api"
+notifications,"platform::api,identity::events,billing::events,inventory::events"

@@ -1,0 +1,125 @@
+v1_db,v1_table,v1_column,reason
+LEDGER,agent_deposit_receipt,updatedAt,not kept
+LEDGER,agent_deposit_receipt,deletedAt,soft-deleted rows excluded
+LEDGER,agent_deposit_refund,updatedAt,not kept
+LEDGER,agent_deposit_refund,deletedAt,soft-deleted rows excluded
+AUTH,auth_service_id_store,deletedAt,id stores are not soft deleted in v2
+LEDGER,bill,deletedAt,soft-deleted bills are excluded (SOFT_DELETED_EXCLUDED); v2 bill has no deleted_at
+LEDGER,bill_adjustment,updatedAt,not kept
+LEDGER,bill_adjustment,deletedAt,soft-deleted rows excluded
+LEDGER,bill_discount,createdAt,not kept
+LEDGER,bill_discount,updatedAt,not kept
+LEDGER,bill_discount,deletedAt,soft-deleted rows excluded
+LEDGER,bill_discount_meta,createdAt,not kept
+LEDGER,bill_discount_meta,updatedAt,not kept
+LEDGER,bill_discount_meta,deletedAt,not kept
+LEDGER,bill_discount_meta,id,org_id is the key
+LEDGER,bill_special_note,createdAt,not kept
+LEDGER,bill_special_note,updatedAt,not kept
+LEDGER,bill_special_note,deletedAt,not kept
+LEDGER,bill_task,deletedAt,runs are not soft deleted in v2
+LEDGER,cash_interest,updatedAt,not kept
+LEDGER,cash_interest,deletedAt,soft-deleted rows excluded
+LEDGER,cash_transfer,updatedAt,not kept
+LEDGER,cash_transfer,deletedAt,soft-deleted rows excluded
+INV,complaint,downPaymentAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,noOfInstallments,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,serviceCharges,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,documentCharges,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,grossAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,postedAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,netAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,discountAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint,marginAmount,v1 complaint invoice fields; the invoice is inventory.invoice(complaint_id) in v2; migrate verify rule R-INV-EMPTY asserts the column is null or 0 for every row (A-MIG-09)
+INV,complaint_installment,*,"v2 has no table (05 R-INV-EMPTY): migrate verify asserts the v1 table is empty, otherwise STOP-AND-ASK"
+INV,complaint_invoice_detail,*,"v2 has no table (05 R-INV-EMPTY): migrate verify asserts the v1 table is empty, otherwise STOP-AND-ASK"
+CONN,concession,currentPostedInstallment,dropped: derived from plan_installment status (A-CUS-03)
+CONN,concession_installment,deletedAt,installments are not soft deleted in v2
+CONN,connection_document_log,updatedAt,log rows are append-only in v2
+CONN,connection_document_log,deletedAt,log rows are never soft deleted in v2
+CONN,connection_payment,currentPostedInstallment,dropped: derived from plan_installment status (A-CUS-03)
+CONN,connection_payment_installment,deletedAt,installments are not soft deleted in v2
+LEDGER,connection_receipt,updatedAt,not kept
+LEDGER,connection_receipt,deletedAt,soft-deleted rows excluded
+LEDGER,connection_receipt,postedAt,never written by v1 (connection-receipt.entity.ts:81-88; no writer in ledger-service/src); migrate verify rule R-RCPT-NULLDATES fails with anomaly RECEIPT_DATE_NOT_NULL if any row is not NULL
+LEDGER,connection_receipt,rescheduledAt,never written by v1 (connection-receipt.entity.ts:81-88; no writer in ledger-service/src); migrate verify rule R-RCPT-NULLDATES fails with anomaly RECEIPT_DATE_NOT_NULL if any row is not NULL
+LEDGER,connection_receipt,repostedAt,never written by v1 (connection-receipt.entity.ts:81-88; no writer in ledger-service/src); migrate verify rule R-RCPT-NULLDATES fails with anomaly RECEIPT_DATE_NOT_NULL if any row is not NULL
+CONN,credit_invoice,updatedAt,not kept
+CONN,credit_invoice,deletedAt,soft-deleted rows excluded
+CONN,credit_invoice_detail,createdAt,not kept
+CONN,credit_invoice_detail,updatedAt,not kept
+CONN,credit_invoice_detail,deletedAt,soft-deleted rows excluded
+LEDGER,expense,createdAt,not kept
+LEDGER,expense,updatedAt,not kept
+LEDGER,expense,deletedAt,soft-deleted rows excluded
+CONN,fund,currentPostedInstallment,dropped: derived from plan_installment status (A-CUS-03)
+CONN,fund_installment,deletedAt,installments are not soft deleted in v2
+CONN,fund_voucher,updatedAt,not kept
+CONN,fund_voucher,deletedAt,soft-deleted rows excluded
+CONN,fund_voucher,transactionStatus,v2 fund_voucher stores the reversal facts only
+LEDGER,income,updatedAt,not kept
+LEDGER,income,deletedAt,soft-deleted rows excluded
+LEDGER,income,transactionStatus,v2 income stores the reversal facts only
+INV,inventory_service_id_store,createdAt,not kept
+INV,inventory_service_id_store,updatedAt,not kept
+INV,inventory_service_id_store,deletedAt,not kept
+INV,inventory_service_id_store,id,composite key in v2
+LEDGER,ledger,updatedAt,not kept
+LEDGER,ledger,deletedAt,soft-deleted rows are excluded (SOFT_DELETED_EXCLUDED)
+LEDGER,ledger,ledgerBalanceId,link to v1 ledger_balance; account_balance is recomputed
+LEDGER,ledger,tempTransactionId,only used to group legs while reading (3.6); not stored
+LEDGER,ledger_balance,createdAt,not kept
+LEDGER,ledger_balance,updatedAt,not kept
+LEDGER,ledger_balance,deletedAt,soft-deleted rows excluded
+LEDGER,ledger_balance,id,composite key in v2
+LEDGER,ledger_service_id_store,createdAt,not kept
+LEDGER,ledger_service_id_store,updatedAt,not kept
+LEDGER,ledger_service_id_store,deletedAt,not kept
+LEDGER,ledger_service_id_store,id,"composite key (org, type) in v2"
+CONN,loan,currentPostedInstallment,dropped: derived from plan_installment status (A-CUS-03)
+CONN,loan_installment,deletedAt,installments are not soft deleted in v2
+CONN,meter_reading,deletedAt,readings are never soft deleted in v2 (status REVERSED instead)
+CONN,meter_reading_and_balance_migrator_log,updatedAt,not kept
+CONN,meter_reading_and_balance_migrator_log,deletedAt,not kept
+LEDGER,operator_ledger_entry,updatedAt,not kept
+LEDGER,operator_ledger_entry,deletedAt,soft-deleted rows excluded
+LEDGER,operator_ledger_entry,transactionId,request lines carry no ledger transaction until approved
+LEDGER,operator_ledger_entry,otherId,pairing reconstructed into pair_no/line_no
+LEDGER,operator_ledger_entry,date,v2 line has created_at only
+LEDGER,operator_ledger_entry,isFixedAccount,not stored on request lines (derived at approval)
+LEDGER,operator_ledger_entry,expenseAccountType,derived from the account registry at approval
+LEDGER,operator_ledger_entry,currentAssetAccountType,derived from the account registry at approval
+LEDGER,operator_ledger_entry,balance,requests have no running balance
+LEDGER,operator_ledger_entry,isReverse,not stored on request lines
+LEDGER,operator_ledger_entry,isOperatorLedgerEntry,always true on request lines
+LEDGER,operator_ledger_entry,customerName,not stored on request lines
+LEDGER,operator_ledger_entry,createdBy,actor is on the request
+LEDGER,operator_ledger_entry_request,deletedAt,soft-deleted rows excluded
+ORG,org_id_store,createdAt,sequence only
+ORG,org_id_store,updatedAt,sequence only
+ORG,org_id_store,deletedAt,sequence only
+ORG,org_id_store,id,no v2 row (sequence only)
+ORG,org_id_store,prefix,constant ORG in v2 (org_code_seq)
+ORG,org_notification,deletedAt,soft-deleted notifications are excluded; v2 has no deleted_at
+ORG,org_service_id_store,createdAt,not kept
+ORG,org_service_id_store,updatedAt,not kept
+ORG,org_service_id_store,deletedAt,not kept
+ORG,org_service_id_store,id,"composite key (org, store_type) in v2"
+ORG,org_service_id_store,prefix,"prefix lives in identity.account_code_type (static, V4)"
+LEDGER,receipt_unrecognized,*,"v2 has no table: v1 code is unused (receipt-unrecognized.service.ts:140-190 commented out, D-047); settlement lives on connection_receipt. migrate verify asserts the v1 table is empty"
+CONN,recovery,currentPostedInstallment,dropped: derived from plan_installment status (A-CUS-03)
+CONN,recovery_installment,deletedAt,installments are not soft deleted in v2
+ORG,sms_api_entity,id,org_id is the key in v2
+INV,stock,totalCost,dropped: derived (quantity x unit_cost); v1 int column (05 C5)
+LEDGER,subscription_receipt,updatedAt,not kept
+LEDGER,subscription_receipt,deletedAt,soft-deleted rows excluded
+LEDGER,subscription_refund,updatedAt,not kept
+LEDGER,subscription_refund,deletedAt,soft-deleted rows excluded
+LEDGER,supplier_refund,updatedAt,not kept
+LEDGER,supplier_refund,deletedAt,soft-deleted rows excluded
+LEDGER,supplier_refund_detail,createdAt,not kept
+LEDGER,supplier_refund_detail,updatedAt,not kept
+LEDGER,supplier_refund_detail,deletedAt,soft-deleted rows excluded
+LEDGER,voucher,updatedAt,not kept
+LEDGER,voucher,deletedAt,soft-deleted rows excluded
+LEDGER,voucher,transactionStatus,"v2 voucher stores the reversal facts only (reverse_remark, reversed_by, reversed_at)"

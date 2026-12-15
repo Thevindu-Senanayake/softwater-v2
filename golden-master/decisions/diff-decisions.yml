@@ -1,0 +1,513 @@
+# golden-master/decisions/diff-decisions.yml - seed (07 s2.8, D-084).
+# decisions: entries are written by TM-09 after the first gm-diff run (format of 07 s2.8).
+# registry: one entry per behavioural deviation id of specs 01-05 and 07 (D-PI-nn of spec 01 added in round 4, R3-008).
+# kind: intentional | quirk-kept | not-observable | withdrawn. observable is false in the seed; TM-09 sets it to true
+# for every entry whose scenarios show the difference in the first full diff report and lists the GM-D ids.
+# Restricted YAML subset (see tools/check-diff-decisions.js); check: node tools/check-diff-decisions.js
+decisions: []
+
+registry:
+  - id: D-L1
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "Budget, dashboard, agent receipt report and production-cost P&L live in billing and customers, not in ledger (DEV-B07)"
+  - id: D-L2
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "last-entry and getBalance with isReverse=false return the true latest row; v1 returned the newest non-reversal row"
+  - id: D-L3
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "second reversal of the same reference is rejected with LEDGER_ALREADY_REVERSED; v1 repeated it"
+  - id: D-L4
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "explicit txnGroupKey without the 5-minute tempTransactionId window of the v1 trigger"
+  - id: D-L5
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "account type comes from the registry; v1 took the caller-supplied and inconsistent accountType"
+  - id: D-L6
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "period net returns 0.00 instead of null when no rows exist"
+  - id: D-L7
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "account_balance after migration is the sum of lines; v1 stored-balance drift is reported, not copied (D-025)"
+  - id: D-L8
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "unbalanced pairs and single zero lines are rejected; approved only after audit 10.1(b) is clean (D-026)"
+  - id: D-L9
+    specId: "02"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "reversing isOld (legacy) lines is rejected; v1 produced rows with balance 0"
+  - id: D-L10
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "ledger owns the account registry and tree, populated by billing through AccountRegistryApi (D-004, D-005)"
+  - id: D-L11
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "LedgerDirectory SPI implemented in billing (DEV-B08); architecture only"
+  - id: D-L12
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "reference sequences live in ledger as in v1 ledger_service_id_store (DEV-B09)"
+  - id: D-L13
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "GET last-entry requires authentication; v1 had no JwtGuard; no golden-master effect"
+  - id: D-L14
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "operator-entry endpoints use OPERATOR_LEDGER_ENTRY_* permissions instead of RequireRole(ADMIN)"
+  - id: D-L15
+    specId: "02"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "pagination page/pageSize (D-017) and Idempotency-Key on state-changing ledger endpoints"
+  - id: D-CUST-01
+    specId: "03"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "code format policy PAD3_NO_TRUNCATE is identical to v1 below 1000; LEGACY policy selectable"
+  - id: D-CUST-02
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "signature image status is taken from references.signature; v1 used references.profilePicture"
+  - id: D-CUST-03
+    specId: "03"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "CORRECTED tariff variant is not implemented until the decision exists (A-CUS-01)"
+  - id: D-CUST-04
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "mobile-batch readings: client-supplied rates are ignored and recomputed, READING_RATE_MISMATCH metric"
+  - id: D-CUST-05
+    specId: "03"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "installment remainder policy LEGACY_ROUND_EACH is the default; LAST_ABSORBS_REMAINDER needs sign-off"
+  - id: D-CUST-06
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "n = 0 installments: v1 divided by zero; v2 answers INVALID_INSTALLMENT_COUNT unless base equals down payment"
+  - id: D-CUST-07
+    specId: "03"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "settling a plan when no SCHEDULE rows remain is a product decision, not implemented (A-CUS-12)"
+  - id: D-CUST-08
+    specId: "03"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "Q7 re-post decision is handled by billing and needs sign-off after golden masters (A-CUS-05)"
+  - id: D-CUST-09
+    specId: "03"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "numbering gap in spec 03 (01-08, 10-14); withdrawn id listed so that the checker does not flag it (D-084)"
+  - id: D-CUST-10
+    specId: "03"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "tariff rate validation applies to new saves only, never to migrated data"
+  - id: D-CUST-11
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "search pagination always applies take; v1 applied take only when skip was truthy so page 1 returned everything"
+  - id: D-CUST-12
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "connection payment net is a BigDecimal sum; v1 string-concatenated the values"
+  - id: D-CUST-13
+    specId: "03"
+    kind: intentional
+    observable: false
+    decisions: []
+    scenarios: [GM-S06]
+    rationale: "concession already APPROVED answers 400 ALREADY_APPROVED for approve and reject (D-090); v1 re-posted the ledger"
+  - id: D-CUST-14
+    specId: "03"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    scenarios: [GM-S06]
+    rationale: "concession approve swallows errors: rollback, ERROR log, metric concession_approve_swallowed_total, 200 empty body (D-088b)"
+  - id: D-BIL-01
+    specId: "04"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "withdrawn id of spec 04 (its list started at D2); listed so that the checker does not flag it"
+  - id: D-BIL-02
+    specId: "04"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "one journal entry per bill instead of separate pairs with separate tempTransactionId groups; golden master compares lines"
+  - id: D-BIL-03
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "bill codes assigned by (zone, premises_number) order from nextBlock; v1 order was query-dependent (Q12)"
+  - id: D-BIL-04
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "chunk-transactional bill run with isolate, retry and cancel compensation; failure-mode ALL_OR_NOTHING emulates v1"
+  - id: D-BIL-05
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "v1 admin repair endpoints reset-previous-bill-due-amount, reset-bill-adj, reset-bill-all are not ported"
+  - id: D-BIL-06
+    specId: "04"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "numbering gap in spec 04 (withdrawn by spec 04); listed so that the checker does not flag it (D-084)"
+  - id: D-BIL-07
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "Idempotency-Key on every state-changing endpoint and plural verb-explicit routes (D-082)"
+  - id: D-BIL-08
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "bill_discount is unique per (org, connection); v1 allowed duplicates"
+  - id: D-BIL-09
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "second settlement of an unrecognized receipt is rejected (A-BIL-02, D-047); fund voucher part withdrawn by D-088a"
+  - id: D-BIL-10
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    scenarios: [GM-S18]
+    rationale: "second reversal of a connection or agent deposit receipt answers 400 REVERSED_ALREADY; v1 repeated the agent pair (D-087)"
+  - id: D-BIL-11
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    scenarios: [GM-S27]
+    rationale: "cash transfer from an account without ledger lines answers 400 NOT_ENOUGH_CASH_TO_TRANSFER; v1 failed with 500 (D-089)"
+  - id: D-BIL-12
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "POST /bill-report/utility-bill rows carry only the documented fields; v1 spread the whole bill entity (D-078)"
+  - id: D-BIL-13
+    specId: "04"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "v1 POST /expense is not ported; it cannot save a valid row in v1; v2 creates expenses only as voucher lines (P9)"
+  - id: D-INV-01
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "stock_ledger replaced by append-only stock_movement with cached balances (architecture rule)"
+  - id: D-INV-02
+    specId: "05"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "invoice installments keep v1 maths (down payment on top of net amount) by default; flag compat.v1.invoice-installments"
+  - id: D-INV-03
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "stock report totalCost = quantity_on_hand x unit_cost; v1 totalCost was stale after sales"
+  - id: D-INV-04
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "GRN return amount sum(q x unit_cost) with returned_amount tracking; v1 overstated postings"
+  - id: D-INV-05
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "document code formatting fixed for numbers >= 1000; v1 slice(-3) produced duplicates"
+  - id: D-INV-06
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "IIS- opening-stock counter increments; v1 reused IIS-001"
+  - id: D-INV-07
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "duplicate stockId in one invoice is rejected; v1 raced and corrupted quantities"
+  - id: D-INV-08
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "numeric(20,2) and numeric(20,4) money and quantity columns; v1 int columns (D-015)"
+  - id: D-INV-09
+    specId: "05"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "equal-installment rounding unchanged behind compat.v1.invoice-installments"
+  - id: D-INV-10
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "GRN requires a PO not in SWITCHED, REJECTED or CANCELED; v1 had a TODO"
+  - id: D-INV-11
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "permissions enforced on inventory endpoints; v1 RequirePermissions() had no arguments (D-040)"
+  - id: D-INV-12
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "illegal PO status transitions answer 409 INVALID_PO_TRANSITION; v1 ignored them"
+  - id: D-INV-13
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "loadScheduled with empty connectionIds returns nothing; v1 loaded all open invoices"
+  - id: D-INV-14
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "product delete is soft and blocked when stock exists; v1 hard-deleted"
+  - id: D-INV-15
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "invoice numbering follows ConnectionSelectionApi ascending connectionId; v1 order depended on proxy results"
+  - id: D-INV-16
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "installments are selected and posted by billing, one entry per bill (D-003)"
+  - id: D-NOT-01
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "agent deposit SMS requires an API key; v1 attempted a call with an undefined key"
+  - id: D-NOT-02
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "SMS sent after commit via events; no SMS for rolled-back work"
+  - id: D-NOT-03
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "SMS API key encrypted at rest and never returned by GET"
+  - id: D-NOT-04
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "task notification retry is generic (TaskRetryHandler); no Bull queue in v2"
+  - id: D-NOT-05
+    specId: "05"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "task_notification is unique on (org_id, task_id) instead of task_id"
+  - id: D-NOT-06
+    specId: "05"
+    kind: intentional
+    observable: false
+    decisions: []
+    scenarios: [GM-NOT-1..5]
+    rationale: "agent-deposit SMS prints exact decimals; v1 floating-point artefacts are not reproduced"
+  - id: D-TM-1
+    specId: "07"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "test stack additions (Toxiproxy, k6, scanners, oasdiff, throw-away mysql:8.0); no production dependency"
+  - id: D-TM-2
+    specId: "07"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "v2 table and column names are those of schema/<module>; renames update schema/mapping/*.csv"
+  - id: D-TM-3
+    specId: "07"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "transitional legacy-errors profile deleted (former 07 Deviations D3)"
+  - id: D-TM-4
+    specId: "07"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "page-size rules are those of D-017; bounded exceptions are DEV-A01..A12"
+  - id: D-TM-5
+    specId: "07"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "ledger DDL has the fields O1 asked for (former 07 Deviations D5)"
+  - id: D-TM-6
+    specId: "07"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "migrate run --mode reload disables the ledger immutability triggers for NOT_CUTOVER orgs only (DEV-B14, D-074)"
+
+  - id: D-PI-01
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "authn, authz and tenant isolation enforced on every endpoint; v1 never registered PrivilegeGuard/RoleGuard (F1)"
+  - id: D-PI-02
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "GET /v1/orgs full list only for ADMIN/OBSERVER, others get their own org (F2)"
+  - id: D-PI-03
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "boolean query parameters parsed strictly; v1 Boolean(false) was true (F3)"
+  - id: D-PI-04
+    specId: "01"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "Firebase Authentication stays the IdP; login flow unchanged for clients"
+  - id: D-PI-05
+    specId: "01"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "v1 HTTP statuses kept for v1 error codes (400, NOT_FOUND 404), D-016"
+  - id: D-PI-06
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "tenant-scoped URLs /v1/orgs/{orgId}/... instead of /:orgId/...; path map in 01 s5.1"
+  - id: D-PI-07
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "reference-data reads need authentication, writes META_FULL; v1 applied no permission guard"
+  - id: D-PI-08
+    specId: "01"
+    kind: quirk-kept
+    observable: false
+    decisions: []
+    rationale: "isReader meter-reader flag stays on the user as in v1"
+  - id: D-PI-09
+    specId: "01"
+    kind: withdrawn
+    observable: false
+    decisions: []
+    rationale: "numbering gap of the former local list D1..D13; the id was never used"
+  - id: D-PI-10
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "failed POST /users deletes the IdP user created in the call; v1 user.service.ts:93 had it commented out"
+  - id: D-PI-11
+    specId: "01"
+    kind: not-observable
+    observable: false
+    decisions: []
+    rationale: "atomic account-code allocation; v1 read-then-increment differs only under concurrency"
+  - id: D-PI-12
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "delete of expense categories and income accounts checks the org; v1 remove(id) ignored it"
+  - id: D-PI-13
+    specId: "01"
+    kind: intentional
+    observable: false
+    decisions: []
+    rationale: "additive checks ROLE_IN_USE, HAS_CHILDREN, ORIGIN_NOT_ALLOWED that v1 lacked"

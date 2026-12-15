@@ -1,0 +1,18 @@
+slice,spec_file,status,note
+platform and identity,11-sw3-platform-and-identity.md,WRITTEN,slice 1
+customer master,12-sw3-customer-master.md,WRITTEN,slice 2
+ledger foundation,13-sw3-ledger-foundation.md,WRITTEN,slice 3
+cash and bank slice,14-sw3-cash-and-bank.md,WRITTEN,monetary accounts FTV cheques transit
+meter and billing slice,21-sw3-meter-and-billing.md,WRITTEN,meters readings Meter Reading App bill tasks statements bill correction
+invoice slice,15-sw3-invoices.md,WRITTEN,service goods instalment recurring invoices charge items
+receipts slice,16-sw3-receipts.md,WRITTEN,receipts settlement advances cheque confirmation matching operational reversal handler
+supplier slice,17-sw3-suppliers.md,WRITTEN,suppliers liabilities settlement advances supplier journal handler
+purchasing slice,18-sw3-purchasing.md,WRITTEN,PO SO GRN SRN supplier invoice references spec corrections
+payment voucher slice,19-sw3-payment-vouchers.md,WRITTEN,drafts vouchers three classifications employee payables PV reversal handler
+inventory slice,20-sw3-inventory.md,WRITTEN,item master warehouses stock batches MCN opening stock approvals supplier return
+agency slice,22-sw3-agency.md,WRITTEN,agencies wallets subscriptions agency payment confirmations
+service request slice,23-sw3-service-requests.md,WRITTEN,SR WO complaint reference data resolutions combined processing
+notifications slice,24-sw3-notifications.md,WRITTEN,SMS templates EN/SI/TA event register delivery in-app notification bar
+outputs slice,25-sw3-outputs.md,WRITTEN,bill print documents exports dashboards report output
+migration slice,26-sw3-testing-and-migration.md,WRITTEN,extract load reconciliation carry-over cutover system tests
+release plan,27-sw3-release-plan.md,WRITTEN,3.0 release cards replacing REL-01..04

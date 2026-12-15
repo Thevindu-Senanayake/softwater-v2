@@ -1,0 +1,64 @@
+card,held,owning_slice
+BILL-01,direct,meter and billing slice
+BILL-02,direct,meter and billing slice
+BILL-03,direct,meter and billing slice
+BILL-04,direct,meter and billing slice
+BILL-05,direct,meter and billing slice
+BILL-06,direct,meter and billing slice
+BILL-07,direct,meter and billing slice
+BILL-08,direct,meter and billing slice
+BILL-09,direct,meter and billing slice
+BILL-10,direct,meter and billing slice
+BILL-11,direct,meter and billing slice
+BILL-12,direct,meter and billing slice
+BILL-13,direct,meter and billing slice
+BILL-14,direct,meter and billing slice
+BILL-15,direct,meter and billing slice
+BILL-16,direct,meter and billing slice
+BILL-17,direct,meter and billing slice
+BILL-18,direct,meter and billing slice
+BILL-19,direct,meter and billing slice
+BILL-20,direct,meter and billing slice
+BILL-21,direct,meter and billing slice
+BILL-22,direct,meter and billing slice
+BILL-23,direct,meter and billing slice
+BILL-24,direct,meter and billing slice
+BILL-25,direct,meter and billing slice
+BILL-26,direct,meter and billing slice
+BILL-27A,direct,meter and billing slice
+BILL-27B,direct,meter and billing slice
+BILL-28,direct,meter and billing slice
+BILL-29,direct,meter and billing slice
+BILL-30,direct,meter and billing slice
+BILL-31,direct,meter and billing slice
+INV-1,direct,inventory slice
+INV-2,direct,inventory slice
+INV-3,direct,inventory slice
+INV-4,direct,inventory slice
+INV-5,direct,inventory slice
+INV-6,direct,inventory slice
+INV-7,direct,inventory slice
+INV-8,direct,inventory slice
+INV-9,direct,inventory slice
+NOT-1,direct,notifications slice
+NOT-2,direct,notifications slice
+NOT-3,direct,notifications slice
+NOT-4,direct,notifications slice
+NOT-5,direct,notifications slice
+NOT-6,direct,notifications slice
+PI-14,direct,outputs slice
+REL-01,direct,release plan
+REL-02,direct,release plan
+REL-03,direct,release plan
+REL-04,direct,release plan
+TM-02,via BILL-08,migration slice
+TM-06B,direct,migration slice
+TM-07,direct,migration slice
+TM-09,direct,migration slice
+TM-10,direct,migration slice
+TM-11A,direct,migration slice
+TM-11B,direct,migration slice
+TM-12,direct,migration slice
+TM-13,direct,migration slice
+TM-14,direct,migration slice
+TM-15,direct,migration slice

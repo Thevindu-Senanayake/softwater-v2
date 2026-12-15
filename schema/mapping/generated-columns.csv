@@ -1,0 +1,120 @@
+v2_schema,v2_table,v2_column,how_filled
+billing,bill,version,DDL default
+billing,bill_run,task_id,"fresh TaskIds.next() per migrated run, unique per org (D-063); v1 task ids exist only in org_notification"
+billing,bill_run,billing_zone_id,NULL: v1 bill_task does not record a zone
+billing,bill_run,date_to_print,MIN(bill.dateToPrint) of the bills of the run (v1 bill_task has no such column)
+billing,bill_run,request,"DDL default or constant: {""migrated"":true,""source"":""v1.bill_task""}"
+billing,bill_run,total_items,COUNT(bill) of the run (v1 does not store it)
+billing,bill_run,done_items,COUNT(bill) of the run
+billing,bill_run,failed_items,0 (v1 keeps only errorStack)
+billing,bill_run,code_first,NULL for migrated runs (set by the v2 planner only)
+billing,bill_run,code_last,NULL for migrated runs (set by the v2 planner only)
+billing,bill_run,batch_job_execution_id,NULL for migrated runs (no Spring Batch execution)
+billing,bill_run,cancelled_by,NULL (v1 has no cancel)
+billing,bill_run,cancelled_at,NULL (v1 has no cancel)
+billing,bill_run,version,DDL default
+billing,bill_run_item,*,runtime-only: planner work items of v2 runs; migrated runs have none
+billing,supplier_refund,reverse_remark,NULL: v1 supplier_refund has no reversal fields (supplier-refund.entity.ts)
+billing,supplier_refund,reversed_by,NULL: v1 supplier_refund has no reversal fields
+billing,supplier_refund,reversed_at,NULL: v1 supplier_refund has no reversal fields
+customers,agent,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,agent,updated_by,not in v1; NULL (nullable column)
+customers,beneficiary,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,beneficiary,updated_by,not in v1; NULL (nullable column)
+customers,committee_member,updated_by,not in v1; NULL (nullable column)
+customers,concession,updated_by,not in v1; NULL (nullable column)
+customers,connected_meter,updated_by,not in v1; NULL (nullable column)
+customers,connection_document,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,connection_id_store,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,connection_id_store,updated_by,not in v1; NULL (nullable column)
+customers,connection_payment,updated_by,not in v1; NULL (nullable column)
+customers,connection_reconnect,prior_status,NULL: v1 has no prior status; v2 sets it when a fee is unposted
+customers,connection_reconnect,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,connection_reconnect,updated_by,not in v1; NULL (nullable column)
+customers,customer,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,customer,updated_by,not in v1; NULL (nullable column)
+customers,customer_id_store,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,customer_id_store,updated_by,not in v1; NULL (nullable column)
+customers,customer_serving_log,updated_by,not in v1; NULL (nullable column)
+customers,employee,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,employee,updated_by,not in v1; NULL (nullable column)
+customers,fund,updated_by,not in v1; NULL (nullable column)
+customers,fund_category,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,fund_category,updated_by,not in v1; NULL (nullable column)
+customers,loan,updated_by,not in v1; NULL (nullable column)
+customers,meter_reading,updated_by,not in v1; NULL (nullable column)
+customers,meter_reading_rate,created_at,DDL default (now())
+customers,plan_installment,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,plan_installment,updated_by,not in v1; NULL (nullable column)
+customers,recovery,updated_by,not in v1; NULL (nullable column)
+customers,supplier,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,supplier,updated_by,not in v1; NULL (nullable column)
+customers,tariff,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,tariff,updated_by,not in v1; NULL (nullable column)
+customers,tariff_rate,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+customers,tariff_rate,updated_by,not in v1; NULL (nullable column)
+customers,water_meter,updated_by,not in v1; NULL (nullable column)
+identity,account_code_type,*,static lookup seeded by identity V4 (not tenant data)
+identity,bill_print_field,*,static lookup seeded by identity V3 (141 params / 47 fields)
+identity,cash_account,opening_reference_id,NULL for migrated accounts: the v1 opening posting (if any) already exists as a ledger row; v2 would otherwise re-post it
+identity,cash_account,created_by,"not in v1; NULL (nullable column), actor of migrated rows is unknown"
+identity,org,id,"uuid generated by the tool (Ids.newId()), recorded in migration.id_map(source_table=organization, source_id='ORG<n>') (D-029)"
+inventory,product_stock,*,"derived: SUM(stock_batch.quantity_on_hand) per product, version 0 (05 C5)"
+ledger,account,id,identity column (generated by Postgres)
+ledger,account,book,DDL default ('GENERAL'::text)
+ledger,account,parent_code,"NULL at load; filled by billing's registry feeding (seedFixedAccounts + master replay, 02 s10.1 step 2)"
+ledger,account,is_leaf,DDL default (true)
+ledger,account,active,DDL default (true)
+ledger,account,track_running_balance,DDL default (true)
+ledger,account,created_at,DDL default (now())
+ledger,account_balance,version,DDL default (0)
+ledger,account_balance,updated_at,DDL default (now())
+ledger,fiscal_period,status,DDL default / constant OPEN (02 s10.1 step 3)
+ledger,fiscal_period,closed_at,NULL (all migrated periods OPEN)
+ledger,fiscal_period,closed_by,NULL (all migrated periods OPEN)
+ledger,fiscal_period,reopened_at,NULL
+ledger,fiscal_period,reopened_by,NULL
+ledger,fiscal_period,reopened_reason,NULL
+ledger,journal_entry,id,identity column (generated by Postgres)
+ledger,journal_entry,book,"constant GENERAL for v1 ledger, AGENT for v1 agent_ledger"
+ledger,journal_entry,transaction_id,"FK to ledger_transaction.id of the (org, book, txn_no) group; NULL when the v1 transactionId is non-numeric"
+ledger,journal_entry,payload_hash,constant 'legacy' (02 s10.1 step 4)
+ledger,journal_entry,source_type,NULL for migrated entries (v1 has none)
+ledger,journal_entry,source_ref,NULL for migrated entries (v1 has none; the line keeps referenceID)
+ledger,journal_entry,is_migrated,DDL default (false)
+ledger,journal_entry,compat_unbalanced,DDL default (false)
+ledger,journal_line,id,identity column (generated by Postgres)
+ledger,journal_line,entry_id,"id of the journal_entry created for the (org, transactionId) group"
+ledger,journal_line,book,"constant GENERAL for v1 ledger, AGENT for v1 agent_ledger"
+ledger,journal_line,line_no,"position of the line inside its pair (01), derived from v1 otherId pairing"
+ledger,journal_line,account_id,"ledger.account.id looked up by (org, book, account_code)"
+ledger,ledger_transaction,id,identity column (generated by Postgres)
+ledger,ledger_transaction,book,constant GENERAL / AGENT
+ledger,ledger_transaction,group_key,NULL for migrated transactions (tempTransactionId is not stored)
+ledger,ledger_transaction,created_at,DDL default (now())
+ledger,operator_entry_line,pair_no,derived from v1 operator_ledger_entry.otherId pairing
+ledger,operator_entry_line,line_no,derived from v1 operator_ledger_entry.otherId pairing
+ledger,org_sequence,*,"computed by the tool: last_txn_no = MAX(txn_no) per (org, book) after the ledger rebuild (07 3.6, 02 s10.1 step 6)"
+ledger,reversal_marker,*,"runtime-only for v2 reversals; v1 reversals are ordinary rows with is_reverse (D-055), no marker is created for migrated rows"
+migration,anomaly,*,tool-owned state table (07 3.1); not migrated data
+migration,checkpoint,*,tool-owned state table (07 3.1)
+migration,id_map,*,tool-owned state table (07 3.1)
+migration,org_state,*,tool-owned state table (07 3.1)
+migration,run,*,tool-owned state table (07 3.1)
+notifications,delivery,*,runtime-only: v2 delivery log; v1 has no equivalent (05 N1)
+notifications,processed_event,*,runtime-only: consumer idempotency table
+notifications,sms_settings,updated_at,DDL default (now())
+ops,drill_marker,*,runtime-only: written by the backup drill (07 7.5)
+outbox,event,*,runtime-only: outbox of v2 events; not migrated
+platform,app_restriction,*,platform-owned registry filled by migrations (06 s6.3)
+platform,audit_log,*,runtime-only audit trail of v2
+platform,batch_job_execution,*,Spring Batch tables: runtime-only
+platform,batch_job_execution_context,*,Spring Batch tables: runtime-only
+platform,batch_job_execution_params,*,Spring Batch tables: runtime-only
+platform,batch_job_instance,*,Spring Batch tables: runtime-only
+platform,batch_step_execution,*,Spring Batch tables: runtime-only
+platform,batch_step_execution_context,*,Spring Batch tables: runtime-only
+platform,event_publication,*,Spring Modulith event registry: runtime-only
+platform,event_publication_archive,*,Spring Modulith event registry: runtime-only
+platform,idempotency_key,*,runtime-only idempotency records
+platform,permission,*,static seed of the 65 Permission names (platform V1); the role_permission rows reference it
