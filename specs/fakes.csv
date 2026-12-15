@@ -15,7 +15,6 @@ FakePostingApi,PostingApi,ledger,L3-01,com.softwater.ledger.testfixtures,app/src
 FakeBalanceQuery,BalanceQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeBalanceQuery.java
 FakeStatementQuery,StatementQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeStatementQuery.java
 FakeTariffQuery,TariffQuery,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeTariffQuery.java
-FakeInvoiceBillingApi,InvoiceBillingApi,inventory,IN5-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeInvoiceBillingApi.java
 FakeGrnSummaryApi,GrnSummaryApi,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeGrnSummaryApi.java
 FakeSmsGateway,SmsGateway,platform,PI3-01,com.softwater.platform.testfixtures,app/src/testFixtures/java/com/softwater/platform/testfixtures/FakeSmsGateway.java
 FakeDocumentNumbers,DocumentNumbers,platform,PI3-01,com.softwater.platform.testfixtures,app/src/testFixtures/java/com/softwater/platform/testfixtures/FakeDocumentNumbers.java
@@ -55,3 +54,14 @@ FakeReceivedCheques,ReceivedCheques,cashbank,CB4-01,com.softwater.cashbank.testf
 FakeReceivedChequeQuery,ReceivedChequeQuery,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeReceivedChequeQuery.java
 FakeIssuedCheques,IssuedCheques,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeIssuedCheques.java
 FakeChequeReceiptHandler,ChequeReceiptHandler,cashbank,CB4-01,com.softwater.cashbank.testfixtures,app/src/testFixtures/java/com/softwater/cashbank/testfixtures/FakeChequeReceiptHandler.java
+FakeChargeItems,ChargeItems,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeChargeItems.java
+FakeSystemInvoices,SystemInvoices,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeSystemInvoices.java
+FakeInstalmentBilling,InstalmentBilling,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeInstalmentBilling.java
+FakeInstalmentEarlySettlement,InstalmentEarlySettlement,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeInstalmentEarlySettlement.java
+FakeRecurringBilling,RecurringBilling,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeRecurringBilling.java
+FakeInstalmentImport,InstalmentImport,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeInstalmentImport.java
+FakeInvoiceBatchContribution,InvoiceBatchContribution,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeInvoiceBatchContribution.java
+FakeInvoiceQuery,InvoiceQuery,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeInvoiceQuery.java
+FakeReconnectionFee,ReconnectionFee,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeReconnectionFee.java
+FakeGoodsIssueHandler,GoodsIssueHandler,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeGoodsIssueHandler.java
+FakeServiceRequestLink,ServiceRequestLink,invoice,IN5-01,com.softwater.invoice.testfixtures,app/src/testFixtures/java/com/softwater/invoice/testfixtures/FakeServiceRequestLink.java

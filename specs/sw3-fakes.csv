@@ -61,3 +61,15 @@ FakeReceivedCheques,ReceivedCheques,cashbank,CB4-01,ADD
 FakeReceivedChequeQuery,ReceivedChequeQuery,cashbank,CB4-01,ADD
 FakeIssuedCheques,IssuedCheques,cashbank,CB4-01,ADD
 FakeChequeReceiptHandler,ChequeReceiptHandler,cashbank,CB4-01,ADD
+FakeInvoiceBillingApi,InvoiceBillingApi,inventory,IN5-01,REMOVE
+FakeChargeItems,ChargeItems,invoice,IN5-01,ADD
+FakeSystemInvoices,SystemInvoices,invoice,IN5-01,ADD
+FakeInstalmentBilling,InstalmentBilling,invoice,IN5-01,ADD
+FakeInstalmentEarlySettlement,InstalmentEarlySettlement,invoice,IN5-01,ADD
+FakeRecurringBilling,RecurringBilling,invoice,IN5-01,ADD
+FakeInstalmentImport,InstalmentImport,invoice,IN5-01,ADD
+FakeInvoiceBatchContribution,InvoiceBatchContribution,invoice,IN5-01,ADD
+FakeInvoiceQuery,InvoiceQuery,invoice,IN5-01,ADD
+FakeReconnectionFee,ReconnectionFee,invoice,IN5-01,ADD
+FakeGoodsIssueHandler,GoodsIssueHandler,invoice,IN5-01,ADD
+FakeServiceRequestLink,ServiceRequestLink,invoice,IN5-01,ADD
