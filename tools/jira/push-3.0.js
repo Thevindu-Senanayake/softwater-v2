@@ -116,7 +116,7 @@ async function links() {
 async function epics() {
   const E = Object.fromEntries(csv('jira/epic-keys.csv').map(c => [c[1], c[1]]));
   const byEpic = {};
-  for (const p of plan()) if (/^\d{4}/.test(p.due)) { const e = byEpic[p.epic] = byEpic[p.epic] || { min: '9', max: '0' }; if (p.due < e.min) e.min = p.due; if (p.due > e.max) e.max = p.due; }
+  for (const p of plan()) if (/^\d{4}/.test(p.due)) { const e = byEpic[p.epic] = byEpic[p.epic] || { min: '9', max: '0' }; const st = iso(monday(wk(p.sprint))) <= p.due ? iso(monday(wk(p.sprint))) : p.due; if (st < e.min) e.min = st; if (p.due > e.max) e.max = p.due; }
   for (const [epic, r] of Object.entries(byEpic)) {
     const ep = csv('jira/epic-keys.csv').find(c => c[1] === epic); if (!ep) { console.log('no epic key', epic); continue; }
     await api('PUT', `/rest/api/3/issue/${epic}`, { fields: { duedate: r.max, customfield_10015: r.min } }); console.log('epic', epic, r.min, r.max);
