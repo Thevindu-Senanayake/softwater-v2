@@ -91,3 +91,6 @@ FakeGrnSummaryApi,GrnSummaryApi,inventory,IV10-01,REMOVE
 FakeItemQuery,ItemQuery,inventory,IV10-01,ADD
 FakeInventoryQuery,InventoryQuery,inventory,IV10-01,ADD
 FakeServiceRequestMaterials,ServiceRequestMaterials,inventory,IV10-01,ADD
+FakeMeterEvents,MeterEvents,billing,MB11-01,ADD
+FakeBillQuery,BillQuery,billing,MB11-01,ADD
+FakeMeterQuery,MeterQuery,billing,MB11-01,ADD
