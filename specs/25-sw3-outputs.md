@@ -1,6 +1,6 @@
 # 25 — Softwater 3.0: Documents, Printing, Exports and Dashboards
 
-Status: DRAFT rev 4 (2026-12-15; rev 4 OP15-10 names the owners' report cards; rev 3 the PO round 4 answers: the basic I&E and SoFP join the essential set), after
+Status: DRAFT rev 5 (2026-12-15; rev 5 adds the `report_job` table, a gap found while writing briefs OP15-02 and OP15-08; rev 4 OP15-10 names the owners' report cards; rev 3 the PO round 4 answers: the basic I&E and SoFP join the essential set), after
 review round 1 (S15-R1-1 accepted). Slice 15 of the 3.0 spec rewrite. Depends on slices 1–14 (`11-…` to
 `24-sw3-notifications.md`).
 Release target: 3.0 go-live **2027-01-31**.
@@ -73,6 +73,7 @@ Notification Bar presentation (data from spec 24).
 | `output_event` | Append-only output history: `org_id`, `document_type`, `document_id`, `document_ref`, `activity` (`VIEW`, `PRINT`, `PDF`, `SHARE`, `REPRINT`, `EXPORT`), `format`, `user_id`, `at`. Written for bills, receipts and APCs on every activity, for other documents on PRINT, PDF and SHARE (FR-29-394..396; O3). |
 | `share_link` | `token` (random, 128 bits), `org_id`, `document_type`, `document_id`, `created_by`, `expires_at` (default 7 days), `revoked_at`. Opens only that document's PDF (FR-29-373..377). |
 | `layout_setting_change` | Append-only history of `layout_setting` (`before`, `after`, `by`, `at`). |
+| `report_job` | Background report runs over 50,000 rows (§4.5): `id`, `org_id` (null for a consolidated run), `code`, `params`, `format`, `status` (`QUEUED`, `RUNNING`, `DONE`, `FAILED`), `requested_by`, `file_id`, `error`, `created_at`, `finished_at`, `expires_at` (24 h after finishing). Visible to the requester and the SA. |
 
 ## 4. Behaviour
 

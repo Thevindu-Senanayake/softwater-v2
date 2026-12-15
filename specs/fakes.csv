@@ -93,3 +93,8 @@ FakeIssueCategoryQuery,IssueCategoryQuery,servicerequest,SR13-01,com.softwater.s
 FakeSmsHistoryQuery,SmsHistoryQuery,notifications,NT14-01,com.softwater.notifications.testfixtures,app/src/testFixtures/java/com/softwater/notifications/testfixtures/FakeSmsHistoryQuery.java
 FakeNotificationQuery,NotificationQuery,notifications,NT14-01,com.softwater.notifications.testfixtures,app/src/testFixtures/java/com/softwater/notifications/testfixtures/FakeNotificationQuery.java
 FakeNotificationBarQuery,NotificationBarQuery,notifications,NT14-01,com.softwater.notifications.testfixtures,app/src/testFixtures/java/com/softwater/notifications/testfixtures/FakeNotificationBarQuery.java
+FakeDocumentDataProvider,DocumentDataProvider,outputs,OP15-01,com.softwater.outputs.testfixtures,app/src/testFixtures/java/com/softwater/outputs/testfixtures/FakeDocumentDataProvider.java
+FakeReportProvider,ReportProvider,outputs,OP15-01,com.softwater.outputs.testfixtures,app/src/testFixtures/java/com/softwater/outputs/testfixtures/FakeReportProvider.java
+FakeIndicatorProvider,IndicatorProvider,outputs,OP15-01,com.softwater.outputs.testfixtures,app/src/testFixtures/java/com/softwater/outputs/testfixtures/FakeIndicatorProvider.java
+FakeDocumentOutputQuery,DocumentOutputQuery,outputs,OP15-01,com.softwater.outputs.testfixtures,app/src/testFixtures/java/com/softwater/outputs/testfixtures/FakeDocumentOutputQuery.java
+FakeDashboardQuery,DashboardQuery,outputs,OP15-01,com.softwater.outputs.testfixtures,app/src/testFixtures/java/com/softwater/outputs/testfixtures/FakeDashboardQuery.java

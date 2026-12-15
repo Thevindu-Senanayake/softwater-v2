@@ -103,3 +103,8 @@ FakeIssueCategoryQuery,IssueCategoryQuery,servicerequest,SR13-01,ADD
 FakeSmsHistoryQuery,SmsHistoryQuery,notifications,NT14-01,ADD
 FakeNotificationQuery,NotificationQuery,notifications,NT14-01,ADD
 FakeNotificationBarQuery,NotificationBarQuery,notifications,NT14-01,ADD
+FakeDocumentDataProvider,DocumentDataProvider,outputs,OP15-01,ADD
+FakeReportProvider,ReportProvider,outputs,OP15-01,ADD
+FakeIndicatorProvider,IndicatorProvider,outputs,OP15-01,ADD
+FakeDocumentOutputQuery,DocumentOutputQuery,outputs,OP15-01,ADD
+FakeDashboardQuery,DashboardQuery,outputs,OP15-01,ADD
