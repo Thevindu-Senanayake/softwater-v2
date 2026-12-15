@@ -10,7 +10,7 @@ SW2-7: { name: "3.0 Supplier slice (spec 17)", slice: "supplier slice", due: 202
 SW2-8: { name: "3.0 Purchasing slice (spec 18)", slice: "purchasing slice", due: 2027-02-11 }
 SW2-9: { name: "3.0 Payment voucher slice (spec 19)", slice: "payment voucher slice", due: 2027-02-22 }
 SW2-10: { name: "3.0 Inventory slice (spec 20)", slice: "inventory slice", due: 2027-02-12 }
-SW2-12: { name: "3.0 Agency slice (spec 22)", slice: "agency slice", due: 2027-03-01 }
+SW2-12: { name: "3.0 Agency slice (spec 22)", slice: "agency slice", due: 2027-03-08 }
 SW2-13: { name: "3.0 Service request slice (spec 23)", slice: "service request slice", due: 2027-02-18 }
 SW2-14: { name: "3.0 Notifications slice (spec 24)", slice: "notifications slice", due: 2027-03-11 }
 SW2-15: { name: "3.0 Outputs slice (spec 25)", slice: "outputs slice", due: 2027-03-15 }

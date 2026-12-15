@@ -144,7 +144,7 @@ Standard tenant RLS unless stated. Money is `numeric(14,2)`.
 | overdue balance | slice 11 `OverdueQuery` |
 | available advance | slice 6 `CustomerAdvances.unused` |
 | customer ledger and previous monthly bills | slice 11 `StatementQuery` and `BillQuery` (statement versions and their lines, live lines since the last statement), the data of its Customer Ledger & Statement report |
-| payment and settlement history | slice 6 customer profile history (§4.10: receipts, APCs, settlements, advances, modifications, reversals) |
+| payment and settlement history | slice 6 `CustomerHistoryQuery` (§4.10: receipts, APCs, settlements, advances, modifications, reversals) |
 
 Never the NIC, never another account, never a GL account or another party's subledger (FR-16-097/098); the
 response is a fixed shape, so no field of the owners' wider profiles leaks through.
@@ -320,14 +320,14 @@ kept now (O5).
 | AG12-01 | Contracts, `ErrorCode`, transaction type seed, fakes (§6) | 1.0 | PI3-01, L3-01, RC6-01, PV9-01 |
 | AG12-02 | Schema, agency-restricted RLS policies, seeds; `validate-schema.sh` green (§3) | 1.5 | AG12-01, PI3-04 |
 | AG12-03 | Registration, profile, charges, status, Agent user link (§4.1) | 2.5 | AG12-02, PI3-06, L3-03 |
-| AG12-04 | Agent lookup, restricted customer view, mobile update (§4.2) | 1.5 | AG12-03, C2-06, C2-10 |
+| AG12-04 | Agent lookup, restricted customer view, mobile update (§4.2) | 1.5 | AG12-03, C2-06, C2-10, MB11-11, MB11-13, RC6-11 |
 | AG12-05 | APC: preview, confirm, numbering, wallets, events, reproduction (§4.3) | 3.5 | AG12-03, RC6-03, PI3-07, PI3-08 |
 | AG12-06 | Wallet handlers: top-up, top-up reversal, PV refund, GL adjustment, opening (§4.4) | 2.5 | AG12-03, RC6-09, PV9-05, L3-07 |
 | AG12-07 | APC settlement modification (§4.3) | 1.0 | AG12-05, RC6-08 |
 | AG12-08 | Subscription Wallet: setting, requests, approval, direct top-up, ledger (§4.5) | 2.0 | AG12-03, PI3-09 |
 | AG12-09 | Request views, wallet ledgers, reconciliation, dashboard, low balance warning (§4.6) | 2.0 | AG12-05, AG12-06, AG12-08 |
 | AG12-10 | Agency Wallet Report (§4.8) | 1.0 | AG12-09 |
-| AG12-11 | Migration rules (§5) | 1.0 | AG12-06, AG12-08 |
+| AG12-11 | Migration rules (§5) | 1.0 | AG12-06, AG12-08, PI3-11 |
 | AG12-12 | E2E and hardening (§8) | 1.5 | AG12-07, AG12-09, AG12-10, AG12-11 |
 
 **Total: 21.0 ideal days.** Critical path AG12-01 → 02 → 03 → 05 → 09 → 10 → 12: about 13 days.

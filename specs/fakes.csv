@@ -84,3 +84,7 @@ FakeServiceRequestMaterials,ServiceRequestMaterials,inventory,IV10-01,com.softwa
 FakeMeterEvents,MeterEvents,billing,MB11-01,com.softwater.billing.testfixtures,app/src/testFixtures/java/com/softwater/billing/testfixtures/FakeMeterEvents.java
 FakeBillQuery,BillQuery,billing,MB11-01,com.softwater.billing.testfixtures,app/src/testFixtures/java/com/softwater/billing/testfixtures/FakeBillQuery.java
 FakeMeterQuery,MeterQuery,billing,MB11-01,com.softwater.billing.testfixtures,app/src/testFixtures/java/com/softwater/billing/testfixtures/FakeMeterQuery.java
+FakeAgencyQuery,AgencyQuery,agency,AG12-01,com.softwater.agency.testfixtures,app/src/testFixtures/java/com/softwater/agency/testfixtures/FakeAgencyQuery.java
+FakeAdvanceWalletQuery,AdvanceWalletQuery,agency,AG12-01,com.softwater.agency.testfixtures,app/src/testFixtures/java/com/softwater/agency/testfixtures/FakeAdvanceWalletQuery.java
+FakeSubscriptionWalletQuery,SubscriptionWalletQuery,agency,AG12-01,com.softwater.agency.testfixtures,app/src/testFixtures/java/com/softwater/agency/testfixtures/FakeSubscriptionWalletQuery.java
+FakeCustomerHistoryQuery,CustomerHistoryQuery,receipts,RC6-01,com.softwater.receipts.testfixtures,app/src/testFixtures/java/com/softwater/receipts/testfixtures/FakeCustomerHistoryQuery.java

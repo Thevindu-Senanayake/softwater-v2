@@ -393,7 +393,7 @@ CSV now; Excel and PDF from the outputs slice. The other FR-15 §80–§82 repor
 - **SPIs this slice implements:** `CustomerSettlement` (`prepare`, `apply`), `AdvanceSettlement` (`settleAccount`),
   `CustomerAdvances` (`prepareRefund`, `applyRefund`, `prepareRefundReversal`, `applyRefundReversal`, `unused`,
   `prepareCorrectionCredit`, `applyCorrectionCredit`), `SettlementModification` (`preview`, `modify`; rev 5),
-  `AgencyTopUpRequests` (`submit`, `cancel`),
+  `AgencyTopUpRequests` (`submit`, `cancel`, `list`; rev 6), `CustomerHistoryQuery` (`history`; read only, rev 6: the agency slice's customer view, spec 22 §4.2),
   `cashbank.api.spi.ChequeReceiptHandler` (slice 4), `ledger.api.spi.OperationalReversalHandler` for REC,
   `ledger.api.spi.PartyAdjustmentHandler` for CUSTOMER, `ledger.api.spi.OpeningItemHandler` for CUSTOMER_ADVANCE.
 - **SPIs this slice defines and calls:** `receipts.api.spi.AgencyWalletHandler` (`prepareTopUp`, `applyTopUp`,

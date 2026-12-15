@@ -94,3 +94,7 @@ FakeServiceRequestMaterials,ServiceRequestMaterials,inventory,IV10-01,ADD
 FakeMeterEvents,MeterEvents,billing,MB11-01,ADD
 FakeBillQuery,BillQuery,billing,MB11-01,ADD
 FakeMeterQuery,MeterQuery,billing,MB11-01,ADD
+FakeAgencyQuery,AgencyQuery,agency,AG12-01,ADD
+FakeAdvanceWalletQuery,AdvanceWalletQuery,agency,AG12-01,ADD
+FakeSubscriptionWalletQuery,SubscriptionWalletQuery,agency,AG12-01,ADD
+FakeCustomerHistoryQuery,CustomerHistoryQuery,receipts,RC6-01,ADD
