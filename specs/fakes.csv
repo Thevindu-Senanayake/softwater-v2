@@ -14,7 +14,6 @@ FakeUserApi,UserApi,identity,TF-1,com.softwater.identity.testfixtures,app/src/te
 FakePostingApi,PostingApi,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakePostingApi.java
 FakeBalanceQuery,BalanceQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeBalanceQuery.java
 FakeStatementQuery,StatementQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeStatementQuery.java
-FakeLedgerDirectory,LedgerDirectory,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeLedgerDirectory.java
 FakeTariffQuery,TariffQuery,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeTariffQuery.java
 FakeInvoiceBillingApi,InvoiceBillingApi,inventory,IN5-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeInvoiceBillingApi.java
 FakeGrnSummaryApi,GrnSummaryApi,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeGrnSummaryApi.java
@@ -47,3 +46,7 @@ FakeConnectionFeeInvoicer,ConnectionFeeInvoicer,customers,C2-01,com.softwater.cu
 FakeMeterReadingGuard,MeterReadingGuard,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeMeterReadingGuard.java
 FakeBillingDependency,BillingDependency,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeBillingDependency.java
 FakeServiceRequestAuthorization,ServiceRequestAuthorization,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeServiceRequestAuthorization.java
+FakeMonthEndBlocker,MonthEndBlocker,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeMonthEndBlocker.java
+FakePartyAdjustmentHandler,PartyAdjustmentHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakePartyAdjustmentHandler.java
+FakeOperationalReversalHandler,OperationalReversalHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeOperationalReversalHandler.java
+FakeOpeningItemHandler,OpeningItemHandler,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeOpeningItemHandler.java

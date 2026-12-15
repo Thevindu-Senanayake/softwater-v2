@@ -51,3 +51,8 @@ FakeConnectionFeeInvoicer,ConnectionFeeInvoicer,customers,C2-01,ADD
 FakeMeterReadingGuard,MeterReadingGuard,customers,C2-01,ADD
 FakeBillingDependency,BillingDependency,customers,C2-01,ADD
 FakeServiceRequestAuthorization,ServiceRequestAuthorization,customers,C2-01,ADD
+FakeLedgerDirectory,LedgerDirectory,ledger,L3-01,REMOVE
+FakeMonthEndBlocker,MonthEndBlocker,ledger,L3-01,ADD
+FakePartyAdjustmentHandler,PartyAdjustmentHandler,ledger,L3-01,ADD
+FakeOperationalReversalHandler,OperationalReversalHandler,ledger,L3-01,ADD
+FakeOpeningItemHandler,OpeningItemHandler,ledger,L3-01,ADD

@@ -1,6 +1,6 @@
 # 13 — Softwater 3.0: Ledger foundation (COA, posting, periods, journals, reversals, opening balances)
 
-Status: DRAFT rev 23 (2026-12-15; rev 23 L3-02 gains PI3-00R, whose reset it needs for acceptance; rev 22 L3-12 split into the COA binding and L3-14 (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 20 output providers, spec 25), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 3 of the 3.0 spec rewrite. Depends on slice 1
+Status: DRAFT rev 23 (2026-12-15; rev 23 L3-02 gains PI3-00R (reset) and PI-04 (`enable_global_org_rls`); rev 22 L3-12 split into the COA binding and L3-14 (PO4-R1-1..3 fixes); rev 21 the PO round 4 answers, `sw3-requirements/po-responses-round4.md`; rev 20 output providers, spec 25), after review rounds 1–15 and the PO round 3 answers (`sw3-requirements/po-responses-round3-impact.md`). Slice 3 of the 3.0 spec rewrite. Depends on slice 1
 (numbering, settings, tickets, password confirmation, initializers).
 Release target: 3.0 go-live **2027-01-31**.
 
@@ -23,7 +23,7 @@ replacements listed.
 
 **Schema files:**
 - The `schema/ledger/` files are replaced by new `V1__ledger_baseline.sql`, `V2__ledger_seed.sql` and
-  `V3__ledger_provisional_coa.sql`.
+  `V3__ledger_provisional_coa.sql`; L3-11 adds `V4__ledger_reset_import.sql` (the pre-go-live reload function of spec 26 §4.2).
 - The precondition of spec 11 §0 applies: no persistent environment has run these files; the PO review database is
   disposable.
 - L3-02 runs `validate-schema.sh` green, and is accepted only after the review environment has been reset and
@@ -102,6 +102,7 @@ All tenant tables carry `org_id`, child tables included. Child rows copy it thro
 | `opening_balance_account` | `org_id`, `coa_node_id`, `party_id_key` (party id or zero uuid). PK (`org_id`, `coa_node_id`, `party_id_key`). A **lock anchor** only: an account may hold entries from both sources (PO3 R6). Each entry keeps its own `source` (`MANUAL`, `IMPORT`) as provenance. |
 | `opening_item_identity` | `org_id`, `party_id_key`, `item_key` (source-independent, below), `entry_id`. PK (`org_id`, `party_id_key`, `item_key`). One recognition per underlying item **across all of the party's nodes** (PO3 R6, PO2 B2). |
 | `opening_balance_entry` | `id`, `org_id`, `coa_node_id`, `party_kind`, `party_id`, `party_id_key`, `item_ref` (see §4.6), `amount` (signed, Dr +), `as_of` (historical date), `effective_date`, `reason` (mandatory when `effective_date` > 2027-01-01), `source`, `status` (`POSTED`, `PENDING_REVIEW`, `REJECTED`), `link_or_declaration` (for reviewed manual party entries), `batch_id` (null until posted), `entered_by`, `approved_by`. Unique (`org_id`, `coa_node_id`, `party_id_key`, `item_ref`). |
+| `je_line_statement_mark` | `org_id`, `je_id`, `line_no`, `bill_ref`, `kind` (`POSTED`, `EXCLUDED`), `marked_at`. PK (`je_id`, `line_no`); insert-only (`restrict_app` APPEND_ONLY). Written only through `StatementFeed.mark` (§6). |
 | `legacy_account`, `legacy_entry`, `code_mapping` | As in rev 1. |
 
 **RLS:** standard split policies (slice 1 §4.3). Global rows (`org_id` null) are readable by all and written only in
@@ -776,16 +777,16 @@ approves it. An unmapped code with a non-zero balance → `COA_CODE_UNMAPPED`.
 | Id | Title | Est. (d) | Prerequisites |
 |---|---|---|---|
 | L3-01 | Contracts, `ErrorCode`, decisions, fakes, initial transaction-type csv + generated `TransactionTypes` (§6, §4.8) | 2.0 | PI3-01 |
-| L3-02 | Schema rewrite, seed generated from the csv, provisional COA and pools; `validate-schema.sh` green | 3.0 | L3-01, LG-1, PI3-00R |
+| L3-02 | Schema rewrite, seed generated from the csv, provisional COA and pools; `validate-schema.sh` green | 3.0 | L3-01, LG-1, PI3-00R, PI-04 |
 | L3-03 | COA admin, pools, initializer `LEDGER` (COA + periods + balance rows), rollout job, subledgers SPI (§4.1) | 3.0 | L3-02, PI3-05 |
 | L3-04 | Role bindings, effective dating, history | 1.5 | L3-03 |
 | L3-05 | Posting engine: idempotency, recipes, date rules, resolution, lock order, funds requirements (§4.2) | 4.5 | L3-04, PI3-07 |
 | L3-06 | Periods, period and transit guards, month-end blockers, preview and Month-End Readiness Report, reopen, year-end, completion and history (§4.3) | 4.5 | L3-05, PI3-08, PI3-10 |
-| L3-07 | Manual journals, party adjustment SPI, manual reversal, statement exclusion (§4.4, §4.5) | 3.0 | L3-05, PI3-08 |
+| L3-07 | Manual journals, party adjustment SPI, manual reversal, statement exclusion (§4.4, §4.5) | 3.0 | L3-05, PI3-08, OP15-01 |
 | L3-08 | Operational reversal entry point, JV record, release gate (§4.5) | 1.0 | L3-07 |
 | L3-09 | Opening balances: both sources, item identity across nodes, review path, opening item SPI (§4.6) | 3.0 | L3-05, PI3-09 |
-| L3-10 | Statement, GL listing, TB, basic I&E and SoFP, consolidation (§4.7); `StatementFeed` (§6) | 3.5 | L3-05, PI3-04 |
-| L3-11 | Migration: legacy, mapping, OB import (R6 list), staged reconciliation and evidence (§5) | 3.0 | L3-09, L3-10 |
+| L3-10 | Statement, GL listing, TB, basic I&E and SoFP, consolidation (§4.7); `StatementFeed` (§6) | 3.5 | L3-05, PI3-04, OP15-01 |
+| L3-11 | Migration: legacy, mapping, OB import (R6 list), staged reconciliation and evidence (§5) | 3.0 | L3-09, L3-10, PI3-11 |
 | L3-12 | Bind the client COA Master (and hand its late-fee seed column to slice 11, D-S3-156) (rev 21: the AE part moves to L3-14, so the COA binding is not held to 6 Jan) | 1.0 | L3-04; client COA Master |
 | L3-14 | Diff the AE Master against the csv; supplier-return recipes (§4.8) | 1.0 | L3-12; client AE Master |
 | L3-13 | E2E, property tests, concurrency and performance | 2.5 | L3-06, L3-07, L3-09, L3-10 |
