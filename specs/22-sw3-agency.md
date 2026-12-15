@@ -322,7 +322,7 @@ kept now (O5).
 | AG12-03 | Registration, profile, charges, status, Agent user link (§4.1) | 2.5 | AG12-02, PI3-06, L3-03 |
 | AG12-04 | Agent lookup, restricted customer view, mobile update (§4.2) | 1.5 | AG12-03, C2-06, C2-10, MB11-11, MB11-13, RC6-11 |
 | AG12-05 | APC: preview, confirm, numbering, wallets, events, reproduction (§4.3) | 3.5 | AG12-03, RC6-03, PI3-07, PI3-08 |
-| AG12-06 | Wallet handlers: top-up, top-up reversal, PV refund, GL adjustment, opening (§4.4) | 2.5 | AG12-03, RC6-09, PV9-05, L3-07 |
+| AG12-06 | Wallet handlers: top-up, top-up reversal, PV refund, GL adjustment, opening (§4.4) | 2.5 | AG12-03, RC6-09, PV9-06, L3-07 |
 | AG12-07 | APC settlement modification (§4.3) | 1.0 | AG12-05, RC6-08 |
 | AG12-08 | Subscription Wallet: setting, requests, approval, direct top-up, ledger (§4.5) | 2.0 | AG12-03, PI3-09 |
 | AG12-09 | Request views, wallet ledgers, reconciliation, dashboard, low balance warning (§4.6) | 2.0 | AG12-05, AG12-06, AG12-08 |
