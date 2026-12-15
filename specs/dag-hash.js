@@ -8,7 +8,8 @@ const crypto = require('crypto');
 
 const DIR = __dirname;
 const FIXED = ['task-dag.js', 'task-dag.base.csv', 'sw3-task-disposition.csv', 'sw3-held-baseline.csv', 'sw3-slices.csv',
-  'sw3-milestones.csv', 'sw3-card-milestones.csv', 'sw3-actuals.csv', 'plan.js', '../jira/epic-keys.csv'];
+  'sw3-milestones.csv', 'sw3-card-milestones.csv', 'sw3-actuals.csv', 'sw3-fakes.csv', 'plan.js',
+  '../jira/epic-keys.csv'];
 const read = f => fs.readFileSync(path.join(DIR, f), 'utf8').replace(/\r/g, '');
 
 function inputs() {

@@ -201,6 +201,9 @@ for (const b of HELD_BASE) {
   if (!d || !['KEEP', 'AMEND', 'WITHDRAWN'].includes(d.disposition)) fail(`held baseline card ${b.card} has no per-id KEEP/AMEND/WITHDRAWN row`);
 }
 for (const [id, d] of DISP) if (d.disposition === 'HELD') fail(`${id} is still HELD: its owning slice is not written`);
+// every frozen-baseline owner is a slice key (finding PT-R1-2; a HELD row is refused above, so no HELD row survives)
+const SLICE_KEYS = new Set(SLICES.map((s) => s.slice));
+for (const b of HELD_BASE) if (!SLICE_KEYS.has(b.owning_slice)) fail(`held baseline card ${b.card}: owning slice '${b.owning_slice}' is not a slice of sw3-slices.csv`);
 
 // step 3 first parse: the 3.0 cards of every WRITTEN slice (§7 table: | Id | Title | Est. (d) | Prerequisites |)
 const NEW = new Map(); // id -> {spec, est, pre:[], title, inputs:[]}
@@ -236,8 +239,8 @@ for (const [id, t] of T) {
     for (const r of rb) { if (!NEW.has(r) && !T.has(r)) fail(`${id}: ${p} is replaced by ${r}, which is not a card`); t.pre.add(r); }
   }
 }
-// AMEND cards gain the prerequisites their 3.0 spec names (spec 11 §0 "Amended": PI-02, PI-03 gain PI3-01)
-const AMEND_PRE = { 'PI-02': ['PI3-01'], 'PI-03': ['PI3-01'] };
+// AMEND cards gain the prerequisites their 3.0 spec names (spec 11 §0 "Amended": PI-02, PI-03 and TF-1 gain PI3-01)
+const AMEND_PRE = { 'PI-02': ['PI3-01'], 'PI-03': ['PI3-01'], 'TF-1': ['PI3-01'] };
 for (const [id, list] of Object.entries(AMEND_PRE)) {
   if ((DISP.get(id) || {}).disposition !== 'AMEND') fail(`${id}: extra prerequisites need an AMEND row`);
   addPre(id, list);
@@ -247,6 +250,16 @@ for (const [id] of T) if (!DISP.has(id) && !['TM-00', 'TM-01', 'TM-03'].includes
   fail(`${id}: retained v2 card without a disposition row`);
 }
 
+// re-adopted baseline cards (KEEP/AMEND in the frozen baseline) must be in their owning slice's §7 table, which gives
+// their edges; their step-1 edges are dropped, so the retained-edge check skips them (spec 11 §0; finding PT-R1-1)
+const READOPTED = new Set();
+for (const b of HELD_BASE) {
+  if (!['KEEP', 'AMEND'].includes(DISP.get(b.card).disposition)) continue;
+  const own = SLICES.find((s) => s.slice === b.owning_slice);
+  if (!NEW.has(b.card) || S3SPEC.get(b.card) !== own.spec_file) fail(`re-adopted ${b.card} is not in the §7 table of its owner ${own.spec_file}`);
+  READOPTED.add(b.card);
+  T.delete(b.card);
+}
 // step 3: add the 3.0 cards
 for (const [id, n] of NEW) add(id, n.spec, n.est, n.pre);
 
@@ -256,7 +269,7 @@ for (const [id, t] of T) for (const p of t.pre) {
   if (!T.has(p)) fail(`${id}: unknown prerequisite ${p}`);
 }
 for (const [id, pre] of STEP1) {
-  if (!T.has(id)) continue;
+  if (!T.has(id) || READOPTED.has(id)) continue;
   for (const p of pre) if (!T.get(id).pre.has(p) && !WITHDRAWN.has(p)) fail(`${id}: lost the retained edge to ${p}`);
 }
 for (const id of CARD_MS.keys()) if (!T.has(id)) fail(`sw3-card-milestones.csv names ${id}, which is not in the executable graph`);
@@ -302,6 +315,21 @@ for (const [m, owner0, list] of fakes) for (const e of list) {
     if (!owner || !T.has(owner)) fail(`fake ${name}: owner ${owner0} is withdrawn and has no replacing card`);
   }
   fo.push([name, iface, m, owner, `com.softwater.${m}.testfixtures`, `app/src/testFixtures/java/com/softwater/${m}/testfixtures/${name}.java`].join(','));
+}
+// 3.0 fakes (spec 11 §6 item 12, rev 23): specs/sw3-fakes.csv (fake,interface,defining_module,owner_task,action) adds the
+// fakes each 3.0 contract card creates and removes the fakes of the contracts it deletes; owner_task of a REMOVE row is
+// the card that deletes it. Every fake name is unique; an ADD owner and a REMOVE card must be executable cards.
+for (const r of csvRows('sw3-fakes.csv')) {
+  if (!T.has(r.owner_task)) fail(`sw3-fakes.csv ${r.fake}: card ${r.owner_task} is not in the executable graph`);
+  const at = fo.findIndex((l) => l.split(',')[0] === r.fake);
+  if (r.action === 'REMOVE') {
+    if (at < 0) fail(`sw3-fakes.csv: REMOVE ${r.fake}, which is not a fake`);
+    fo.splice(at, 1);
+  } else if (r.action === 'ADD') {
+    if (at >= 0) fail(`sw3-fakes.csv: ADD ${r.fake}, which already exists`);
+    const m = r.defining_module;
+    fo.push([r.fake, r.interface, m, r.owner_task, `com.softwater.${m}.testfixtures`, `app/src/testFixtures/java/com/softwater/${m}/testfixtures/${r.fake}.java`].join(','));
+  } else fail(`sw3-fakes.csv ${r.fake}: action '${r.action}' is not ADD or REMOVE`);
 }
 fs.writeFileSync(path.join(dir, 'fakes.csv'), fo.join('\n') + '\n');
 

@@ -1,0 +1,17 @@
+fake,interface,defining_module,owner_task,action
+FakeSmsGateway,SmsGateway,platform,PI3-01,ADD
+FakeDocumentNumbers,DocumentNumbers,platform,PI3-01,ADD
+FakeOrgInitializer,OrgInitializer,platform,PI3-01,ADD
+FakeSettingsQuery,SettingsQuery,identity,PI3-01,ADD
+FakeSupplyTypePolicy,SupplyTypePolicy,identity,PI3-01,ADD
+FakeUnsyncedReadingsGuard,UnsyncedReadingsGuard,identity,PI3-01,ADD
+FakeSupportTicketApi,SupportTicketApi,identity,PI3-01,ADD
+FakePrincipalEnricher,PrincipalEnricher,platform,PI3-01,REMOVE
+FakeRoleQuery,RoleQuery,identity,PI3-01,REMOVE
+FakeGeographyQuery,GeographyQuery,identity,PI3-01,REMOVE
+FakeBillPrintQuery,BillPrintQuery,identity,PI3-01,REMOVE
+FakeCashAccountQuery,CashAccountQuery,identity,PI3-01,REMOVE
+FakeExpenseCategoryQuery,ExpenseCategoryQuery,identity,PI3-01,REMOVE
+FakeIncomeAccountQuery,IncomeAccountQuery,identity,PI3-01,REMOVE
+FakeComplaintMetadataQuery,ComplaintMetadataQuery,identity,PI3-01,REMOVE
+FakeGeographyReferenceGuard,GeographyReferenceGuard,identity,PI3-01,REMOVE

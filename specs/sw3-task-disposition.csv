@@ -5,7 +5,7 @@ T0-SPIKE-C,01,KEEP,,technical spike
 T0-SPIKE-D,01,KEEP,,technical spike
 T0-SPIKE-E,01,KEEP,,technical spike
 PI-01,01,KEEP,,repository skeleton (PR in flight)
-TF-1,01,AMEND,PI3-01,fakes re-cut by PI3-01 (new platform and identity contracts)
+TF-1,01,AMEND,PI3-01,fakes re-cut by PI3-01 (new platform and identity contracts); prerequisite PI3-01 added (spec 11 rev 23)
 PI-02,01,AMEND,,prerequisite PI3-01 added; platform V5 numbering file added by PI3-02
 PI-03,01,AMEND,,prerequisite PI3-01 added; Nic and MobileNumber kernel types
 PI-04,01,AMEND,PI3-04,split read/write RLS policies and org-set scope (spec 11 s4.3); brief rewritten before dispatch

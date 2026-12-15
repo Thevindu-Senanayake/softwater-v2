@@ -4,10 +4,10 @@ summary: Platform and identity contract fakes (21) with FakeConformanceTest
 epic: SW2-1
 module: testing
 release: 3.0
-sprint: W02
-due: 2026-12-23
+sprint: W03
+due: 2026-12-28
 estimate_days: 3.5
-depends_on: [PI-01, T0-SPIKE-A]
+depends_on: [PI-01, PI3-01, T0-SPIKE-A]
 blocks: [PI-18, PI-19, TM-01]
 labels: [v2-rewrite, testing, fakes]
 spec: specs/01-platform-and-identity.md
