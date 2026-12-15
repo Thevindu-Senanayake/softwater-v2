@@ -87,3 +87,7 @@ FakeGoodsReceiptHandler,GoodsReceiptHandler,purchasing,PU8-01,ADD
 FakePurchasingQuery,PurchasingQuery,purchasing,PU8-01,ADD
 FakeAgencyRefundHandler,AgencyRefundHandler,payments,PV9-01,ADD
 FakePaymentQuery,PaymentQuery,payments,PV9-01,ADD
+FakeGrnSummaryApi,GrnSummaryApi,inventory,IV10-01,REMOVE
+FakeItemQuery,ItemQuery,inventory,IV10-01,ADD
+FakeInventoryQuery,InventoryQuery,inventory,IV10-01,ADD
+FakeServiceRequestMaterials,ServiceRequestMaterials,inventory,IV10-01,ADD

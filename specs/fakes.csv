@@ -15,7 +15,6 @@ FakePostingApi,PostingApi,ledger,L3-01,com.softwater.ledger.testfixtures,app/src
 FakeBalanceQuery,BalanceQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeBalanceQuery.java
 FakeStatementQuery,StatementQuery,ledger,L3-01,com.softwater.ledger.testfixtures,app/src/testFixtures/java/com/softwater/ledger/testfixtures/FakeStatementQuery.java
 FakeTariffQuery,TariffQuery,customers,C2-01,com.softwater.customers.testfixtures,app/src/testFixtures/java/com/softwater/customers/testfixtures/FakeTariffQuery.java
-FakeGrnSummaryApi,GrnSummaryApi,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeGrnSummaryApi.java
 FakeSmsGateway,SmsGateway,platform,PI3-01,com.softwater.platform.testfixtures,app/src/testFixtures/java/com/softwater/platform/testfixtures/FakeSmsGateway.java
 FakeDocumentNumbers,DocumentNumbers,platform,PI3-01,com.softwater.platform.testfixtures,app/src/testFixtures/java/com/softwater/platform/testfixtures/FakeDocumentNumbers.java
 FakeOrgInitializer,OrgInitializer,platform,PI3-01,com.softwater.platform.testfixtures,app/src/testFixtures/java/com/softwater/platform/testfixtures/FakeOrgInitializer.java
@@ -79,3 +78,6 @@ FakeGoodsReceiptHandler,GoodsReceiptHandler,purchasing,PU8-01,com.softwater.purc
 FakePurchasingQuery,PurchasingQuery,purchasing,PU8-01,com.softwater.purchasing.testfixtures,app/src/testFixtures/java/com/softwater/purchasing/testfixtures/FakePurchasingQuery.java
 FakeAgencyRefundHandler,AgencyRefundHandler,payments,PV9-01,com.softwater.payments.testfixtures,app/src/testFixtures/java/com/softwater/payments/testfixtures/FakeAgencyRefundHandler.java
 FakePaymentQuery,PaymentQuery,payments,PV9-01,com.softwater.payments.testfixtures,app/src/testFixtures/java/com/softwater/payments/testfixtures/FakePaymentQuery.java
+FakeItemQuery,ItemQuery,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeItemQuery.java
+FakeInventoryQuery,InventoryQuery,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeInventoryQuery.java
+FakeServiceRequestMaterials,ServiceRequestMaterials,inventory,IV10-01,com.softwater.inventory.testfixtures,app/src/testFixtures/java/com/softwater/inventory/testfixtures/FakeServiceRequestMaterials.java
