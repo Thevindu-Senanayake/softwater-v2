@@ -100,3 +100,6 @@ FakeSubscriptionWalletQuery,SubscriptionWalletQuery,agency,AG12-01,ADD
 FakeCustomerHistoryQuery,CustomerHistoryQuery,receipts,RC6-01,ADD
 FakeServiceRequestQuery,ServiceRequestQuery,servicerequest,SR13-01,ADD
 FakeIssueCategoryQuery,IssueCategoryQuery,servicerequest,SR13-01,ADD
+FakeSmsHistoryQuery,SmsHistoryQuery,notifications,NT14-01,ADD
+FakeNotificationQuery,NotificationQuery,notifications,NT14-01,ADD
+FakeNotificationBarQuery,NotificationBarQuery,notifications,NT14-01,ADD
