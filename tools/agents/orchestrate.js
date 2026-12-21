@@ -42,7 +42,7 @@ const OUT = path.join(ROOT, 'tools/agents/out/orchestrator');
 const STATE = path.join(OUT, 'state.json');
 const LOCK = path.join(OUT, 'watch.lock');
 const LOGS = path.join(OUT, 'logs');
-const REPO = 'Thevindu-Senanayake/softwater';
+const REPO = 'Thevindu-Senanayake/softwater-v2';
 const MAX_CI_ROUNDS = 2, MAX_REVIEW_ROUNDS = 3;
 
 const args = process.argv.slice(2);
