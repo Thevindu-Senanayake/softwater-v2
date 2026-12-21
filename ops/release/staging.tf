@@ -4,6 +4,36 @@ terraform {
   required_version = ">= 1.5"
 }
 
+# Inventory of the existing host from the staging bootstrap runbook (PR #5).
+# Never create SSH users or change their privileges from the deployment job.
+variable "accounts" {
+  type = object({
+    admin  = string
+    owner  = string
+    deploy = string
+  })
+  validation {
+    condition     = var.accounts.admin == "swadmin" && var.accounts.owner == "softwater" && var.accounts.deploy == "deploy"
+    error_message = "Use the existing staging accounts. Only deploy may run the CI deployment."
+  }
+}
+
+output "staging_host" {
+  value = {
+    provider = "DigitalOcean"
+    os       = "Ubuntu 24.04"
+    vcpus    = 2
+    ram_gb   = 4
+    root     = "/srv/softwater"
+    accounts = {
+      (var.accounts.admin)  = { ssh = true, sudo = true, docker = true }
+      (var.accounts.owner)  = { ssh = false, sudo = false, docker = true }
+      (var.accounts.deploy) = { ssh = true, sudo = false, docker = true }
+    }
+    gateway = { tls = true, named_access = ["team", "PO"] }
+  }
+}
+
 output "staging_compose" {
   value = <<-YAML
     name: softwater-staging

@@ -33,7 +33,9 @@ jobs:
         run: |
           set -euo pipefail
           terraform -chdir=ops/release init -backend=false
-          terraform -chdir=ops/release plan -input=false -out=staging.plan
+          mkdir -p ops/release/env
+          printf '%s\n' 'accounts = { admin = "swadmin", owner = "softwater", deploy = "deploy" }' > ops/release/env/staging.tfvars
+          terraform -chdir=ops/release plan -var-file=env/staging.tfvars -input=false -out=staging.plan
           terraform -chdir=ops/release show -json staging.plan |
             jq -er '.planned_values.outputs.staging_compose.value' > compose.yaml
           STAGING_UID=1000 STAGING_GID=1000 docker compose -f compose.yaml --profile tools config -q
@@ -88,6 +90,12 @@ jobs:
           set -euo pipefail
           cd "$1"
           test -s staging.jar
+          [[ $(id -un) == deploy ]]
+          id -u swadmin >/dev/null
+          [[ $(stat -c '%U:%G' /srv/softwater) == softwater:softwater ]]
+          for group in docker softwater; do
+            id -Gn | tr ' ' '\n' | grep -qx "$group"
+          done
           STAGING_UID=$(id -u softwater)
           STAGING_GID=$(id -g softwater)
           export STAGING_UID STAGING_GID

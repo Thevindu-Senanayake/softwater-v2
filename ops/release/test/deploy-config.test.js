@@ -1,27 +1,41 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+// Windows may resolve bash.exe to the WSL launcher even without a distribution.
+const gitBash = resolve(process.env.ProgramFiles || 'C:/Program Files', 'Git/bin/bash.exe');
+const bash = process.platform === 'win32' && existsSync(gitBash) ? gitBash : 'bash';
+
 const read = path => readFileSync(resolve(__dirname, '..', path), 'utf8').replaceAll('\r', '');
 const staging = read('staging.tf');
-const production = read('production.tf');
 const workflow = read('../../.github/workflows/release-deploy.yml');
 const deploy = workflow.split('  deploy:\n')[1].split('        run: |\n')[1].replace(/^          /gm, '');
 
-test('stagingAndProductionUseSeparateDataStores', () => {
+test('stagingIsTheOnlyConfiguredEnvironment', () => {
+  assert.deepEqual(readdirSync(resolve(__dirname, '..')).filter(name => /\.tf(?:\.json)?$/.test(name)), ['staging.tf']);
   assert.match(staging, /POSTGRES_DB: softwater_staging/);
   assert.match(staging, /staging-data:\/var\/lib\/postgresql\/data/);
   assert.match(staging, /database:\s+internal: true/);
   assert.match(staging, /--spring.datasource.username=softwater_app/);
   assert.doesNotMatch(staging, /ports:|network_mode:|digitalocean_droplet|review|production/i);
   assert.match(deploy, /docker compose --project-name softwater-staging/);
-  assert.match(production, /output "production_enabled" \{\s+value = false/);
-  assert.doesNotMatch(production, /^\s*(resource|module|provider|data)\b/m);
+  assert.match(staging, /provider\s+= "DigitalOcean"/);
+  assert.doesNotMatch(staging, /^\s*resource\s/m);
+  for (const [role, name] of Object.entries({ admin: 'swadmin', owner: 'softwater', deploy: 'deploy' })) {
+    assert.ok(staging.includes('var.accounts.' + role + ' == "' + name + '"'));
+    assert.ok(workflow.includes(role + ' = "' + name + '"'));
+  }
+  assert.match(workflow, /plan -var-file=env\/staging\.tfvars/);
 });
 
-test('productionDeployRequiresRcTag', { skip: 'Production deferred by maintainer on 2026-12-22 (O1)' });
+test('noProductionJobExists', () => {
+  const jobs = workflow.split('\njobs:\n')[1];
+  assert.deepEqual([...jobs.matchAll(/^  ([\w-]+):/gm)].map(m => m[1]), ['build', 'deploy']);
+  assert.deepEqual([...jobs.matchAll(/^    environment: (.+)$/gm)].map(m => m[1]), ['staging']);
+  assert.doesNotMatch(workflow, /production|refs\/tags|^\s+tags:/im);
+});
 
 test('onlyMainCanDeployStaging', () => {
   assert.match(workflow, /schedule:\s+- cron: '30 19 \* \* \*'\s+workflow_dispatch:/);
@@ -34,7 +48,7 @@ test('onlyMainCanDeployStaging', () => {
 test('deployRunsFlyway', () => {
   const remote = deploy.split("<<'DEPLOY'\n")[1].split('\nDEPLOY')[0];
   for (const script of [deploy, remote]) {
-    const syntax = spawnSync('bash', ['-n'], { input: script, encoding: 'utf8' });
+    const syntax = spawnSync(bash, ['-n'], { input: script, encoding: 'utf8' });
     assert.equal(syntax.status, 0, syntax.stderr);
   }
   const modules = read('../../schema/modules.txt').trim().split(/\s+/).join(' ');
@@ -59,7 +73,7 @@ test('secretsAreReferencesOnly', () => {
   for (const name of ['postgres', 'flyway', 'api']) {
     assert.ok(staging.includes('/srv/softwater/shared/staging-' + name + '.env:/run/secrets/'));
   }
-  assert.doesNotMatch(workflow + staging + production,
+  assert.doesNotMatch(workflow + staging,
     /BEGIN .*PRIVATE KEY|(?:password|token|secret|private_key)\s*[:=]|postgresql:\/\/[^/\s]*@/i);
 });
 
@@ -84,7 +98,7 @@ test('nightlyAndManualUsePinnedSsh', () => {
     ['workflow_dispatch', '--help', false], ['workflow_dispatch', "bad' input", false],
     ['workflow_dispatch', 'x;exit 0', false]
   ]) {
-    const result = spawnSync('bash', ['-c', script], {
+    const result = spawnSync(bash, ['-c', script], {
       encoding: 'utf8',
       env: { ...process.env, GITHUB_EVENT_NAME: event, RELOAD_ORG: org,
         STAGING_USER: 'deploy', STAGING_HOST: 'staging.invalid', STAGING_SSH_KEY: 'fixture-key',

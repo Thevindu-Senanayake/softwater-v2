@@ -1,8 +1,9 @@
 # Staging releases
 
-The maintainer deferred production on 2026-12-22 pending a separate brief
-amendment. Hosting remains open under release plan §9 O1. Production provisioning,
-access, RC deployment and production acceptance checks are deferred.
+The maintainer deferred production on 2026-12-22. [Maintenance PR #9](https://github.com/Thevindu-Senanayake/softwater-v2/pull/9)
+records the staging-only scope and assigns production provisioning, named
+administrators and approved RC deployment to backlog card RP17-13.
+Production hosting remains open under release plan §9 O1.
 
 ## Existing host
 
@@ -41,18 +42,22 @@ approved infrastructure isolated from review and the slice 16 tooling.
 | staging-flyway.env | Flyway configuration with flyway.password for softwater_owner |
 | staging-api.env | Spring properties with spring.datasource.password for softwater_app and staging application settings |
 
-4. Render the Compose file from a trusted checkout of main. Terraform only
-   renders configuration for the existing host. No provider token, variables
-   or apply are needed. An empty private env/staging.tfvars is sufficient
-   when using the brief's optional -var-file argument. Run the following as
-   the administrator from the repository root with Terraform and jq available.
+4. Render the Compose file from a trusted checkout of main. Terraform validates
+   the existing account names and describes the Droplet and access policy.
+   The deployment checks the remote identity, groups and directory ownership.
+   Host bootstrap and gateway enrollment remain administrator operations.
+   No cloud token or Terraform apply is needed. In a fresh checkout run the
+   same non-secret input setup as CI before planning. Run these commands
+   from the repository root with Terraform and jq available.
 
 ```bash
 set -euo pipefail
 export STAGING_UID=$(id -u softwater) STAGING_GID=$(id -g softwater)
 terraform -chdir=ops/release init -backend=false
 terraform -chdir=ops/release validate
-terraform -chdir=ops/release plan -out=staging.plan
+mkdir -p ops/release/env
+printf '%s\n' 'accounts = { admin = "swadmin", owner = "softwater", deploy = "deploy" }' > ops/release/env/staging.tfvars
+terraform -chdir=ops/release plan -var-file=env/staging.tfvars -out=staging.plan
 terraform -chdir=ops/release show -json staging.plan |
   jq -er '.planned_values.outputs.staging_compose.value' > /srv/softwater/compose/staging.yaml
 cd /srv/softwater/compose
