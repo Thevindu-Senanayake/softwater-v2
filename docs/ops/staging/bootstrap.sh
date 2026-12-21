@@ -31,14 +31,22 @@ if ! command -v docker >/dev/null; then
 fi
 usermod -aG docker softwater; usermod -aG docker deploy; usermod -aG docker swadmin
 usermod -aG softwater deploy
-cat > /etc/docker/daemon.json <<'J'
-{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" }, "live-restore": true }
-J
-systemctl enable --now docker >/dev/null 2>&1; systemctl restart docker
+DESIRED='{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" }, "live-restore": true }'
+if [ -f /etc/docker/daemon.json ] && [ "$(jq -c . /etc/docker/daemon.json 2>/dev/null)" != "$(echo "$DESIRED" | jq -c .)" ]; then
+  echo "refusing to overwrite a different /etc/docker/daemon.json; merge by hand: $DESIRED" >&2; exit 1
+fi
+echo "$DESIRED" > /etc/docker/daemon.json
+systemctl enable --now docker >/dev/null 2>&1
+systemctl restart docker || { echo "docker failed to restart; check /etc/docker/daemon.json" >&2; exit 1; }
+
 echo "== layout"
 install -d -m 2775 -o softwater -g softwater /srv/softwater /srv/softwater/releases /srv/softwater/shared /srv/softwater/compose /srv/softwater/backups
 echo "== swap"
-if ! swapon --show | grep -q /swapfile; then fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile >/dev/null; swapon /swapfile; grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
+if ! swapon --show | grep -q /swapfile; then
+  if [ -e /swapfile ]; then echo "/swapfile exists but is not active; inspect it, then remove it or run swapon" >&2; exit 1; fi
+  fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile >/dev/null; swapon /swapfile
+  grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
 echo "== firewall (ssh first, then web)"
 ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
 ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
