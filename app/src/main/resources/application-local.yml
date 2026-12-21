@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/softwater}
+    username: ${DB_APP_USER:softwater_app}
+softwater:
+  migration:
+    url: ${spring.datasource.url}
+    user: ${DB_OWNER_USER:softwater_owner}
