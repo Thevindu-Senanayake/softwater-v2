@@ -30,7 +30,7 @@ class CiWorkflowTest {
         var scans = steps(jobs, "security");
         assertThat(scans).anyMatch(s -> String.valueOf(s.get("uses")).matches("gitleaks/gitleaks-action@v[0-9.]+"));
         var trivy = scans.stream().filter(s -> String.valueOf(s.get("uses"))
-                .matches("aquasecurity/trivy-action@v?[0-9.]+")).findFirst().orElseThrow();
+                .matches("aquasecurity/trivy-action@v[0-9]+[.][0-9]+[.][0-9]+")).findFirst().orElseThrow();
         var options = (Map<?, ?>) trivy.get("with");
         assertThat(options.get("scan-type")).isEqualTo("fs");
         assertThat(options.get("severity")).isEqualTo("HIGH,CRITICAL");
