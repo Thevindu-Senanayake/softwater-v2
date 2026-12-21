@@ -54,9 +54,3 @@ shortfalls. Include the effect on scope and dates and the decision needed.
 | Card or risk | Decision requested | Needed by | Impact of delay |
 |---|---|---|---|
 | [ID] | [Question and options] | [Date] | [Consequence] |
-
-### Clarifications
-
-| Open | Overdue | Answered |
-|---|---|---|
-| [IDs] | [IDs and blocked cards] | [IDs and answer references] |

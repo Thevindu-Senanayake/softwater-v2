@@ -19,7 +19,6 @@ function checkFields(markdown) {
     '## Dependencies', '| Client documents |', '| Migration dates |',
     '## Risks', '| Risk ID | Severity | Scope and date impact | Owner and status | Reported to PO |',
     '## PO decisions needed', '| Card or risk | Decision requested | Needed by |',
-    '| Open | Overdue | Answered |',
   ]) assert.ok(lines.some(line => line.startsWith(field)), 'Missing ' + field);
 }
 
