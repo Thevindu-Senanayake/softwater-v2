@@ -47,3 +47,55 @@ non-owner with NOBYPASSRLS. Verify cross-tenant denial before loading data.
 Droplet backups are a baseline. Confirm the last successful backup and complete
 the separately owned encrypted off-host backup and restore drill before relying
 on recovery. Never copy migrated data to the disposable synthetic review host.
+
+## Staging deployment
+
+Protect main and restrict the GitHub staging environment to main. Allow only
+this workflow on main in the dedicated, ephemeral softwater-staging runner
+group. Never run PR code there. Use a separate Linux runner with a pinned
+known_hosts entry and SSH alias softwater-staging for the staging address,
+BatchMode yes and StrictHostKeyChecking yes. Use an isolated deployment identity
+with a staging-only key loaded by the runner secret store into ssh-agent and
+noninteractive sudo. Treat access to this runner as staging administrator access.
+No database secret goes to CI.
+
+Install the PostgreSQL-capable Flyway CLI matching the app on the host PATH.
+In /etc/softwater/staging create root-owned mode 0600 files. In flyway set
+only FLYWAY_PASSWORD for softwater_owner using shell quoting. In app set
+SPRING_DATASOURCE_PASSWORD for softwater_app and the required staging-only
+application settings using systemd EnvironmentFile syntax. Install this unit
+as /etc/systemd/system/softwater-staging.service and run systemctl daemon-reload.
+
+```ini
+[Unit]
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=softwater_app
+EnvironmentFile=/etc/softwater/staging/app
+WorkingDirectory=/opt/softwater/staging/current
+ExecStart=/usr/bin/java -jar staging.jar --server.address=127.0.0.1 --server.port=8080 --spring.datasource.url=jdbc:postgresql://127.0.0.1/softwater_staging --spring.datasource.username=softwater_app
+NoNewPrivileges=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Use Actions on main or the nightly run (01:00 Colombo). The build requires
+PI-01 to enable bootJar. A missing archive stops deployment before host access.
+After the first healthy deploy enable the unit at boot. Check the Flyway history
+in each schema, the health probe and a named user login. Record run ID and SHA.
+For rollback stop the unit, repoint /opt/softwater/staging/current with ln -sfn
+to the previous successful run directory and restart only after confirming
+schema compatibility. Otherwise keep it stopped and escalate for a verified
+staging restore. Never clean Flyway history or reset schemas.
+
+Leave reload_org empty for ordinary deployment. Only after slice 16 is installed,
+configure the root-owned reload file to export its staging-only settings and
+approved extract location. Verify the target is softwater_staging and the dry
+run matches. Manually supply one org for migrate --mode reload. Slice 16 owns
+state enforcement (LOAD_FAILED, LOADED or RECONCILED only, never APPROVED or
+LIVE). A failed migration or reload leaves the service stopped for inspection.
