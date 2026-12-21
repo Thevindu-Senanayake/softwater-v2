@@ -61,3 +61,19 @@ test('reloadUsesMigrationEntryPoint', () => {
     assert.equal(result.status === 0, allowed, event + ' ' + org);
   }
 });
+
+test('allReleaseSignalsHaveOnCallAlerts', () => {
+  const rules = read('monitoring.yml').split('      - alert: ').slice(1);
+  const expected = {
+    health: '< 1', error_rate: '> 0.05', outbox_lag_seconds: '> 120',
+    sms_dead: '> 0', sms_unknown: '> 0', bill_task_failures: '> 0', backup_success: '< 1'
+  };
+  assert.equal(rules.length, Object.keys(expected).length);
+  for (const [signal, comparison] of Object.entries(expected)) {
+    const selector = '{environment="staging", release_signal="' + signal + '"}';
+    const rule = rules.find(value => value.includes(selector + ' ' + comparison));
+    assert.ok(rule, signal);
+    assert.ok(rule.includes('or absent(' + selector + ')'), signal);
+    assert.match(rule, /labels: \{ team: on-call, environment: staging \}/);
+  }
+});

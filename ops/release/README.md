@@ -99,3 +99,27 @@ approved extract location. Verify the target is softwater_staging and the dry
 run matches. Manually supply one org for migrate --mode reload. Slice 16 owns
 state enforcement (LOAD_FAILED, LOADED or RECONCILED only, never APPROVED or
 LIVE). A failed migration or reload leaves the service stopped for inspection.
+
+## Monitoring and response
+
+Load monitoring.yml as a Prometheus rule file **off the Droplet**. Run
+`promtool check rules monitoring.yml` before reloading. In the monitoring
+system map existing probes and metrics to one aggregate series per release_signal
+with environment=staging. These labels are monitoring inputs. Application
+instrumentation is outside RP17-02. Route team=on-call to the team's confirmed
+Alertmanager receiver. Test delivery and recovery with a missing health sample
+before sign-off. Receiver details and telemetry bindings require operator setup.
+
+| release_signal | Input and response |
+|---|---|
+| health | 1 for a successful authenticated TLS probe, 0 otherwise. Check tunnel, certificate, unit logs and database, then assess rollback. |
+| error_rate | Fraction of failed requests over five minutes, zero when idle. Inspect traces and compare with the last release. |
+| outbox_lag_seconds | Age of oldest pending event, zero if empty. Check the relay and sink before replay. |
+| sms_dead, sms_unknown | Separate current counts. Inspect gateway status and reconcile UNKNOWN before retrying to avoid duplicate messages. |
+| bill_task_failures | Unresolved failure count. Pause retries and reconcile the run with billing operations. |
+| backup_success | 1 only for a successful latest backup within its scheduled window. Otherwise emit 0, check the last restorable copy and escalate to the backup owner. |
+
+Missing series also page the team. Check the collector first if several alerts
+arrive together. The 5% error threshold and two-minute outbox threshold are
+initial staging settings. Record impact, timestamps and resolution without PII.
+Escalate critical risks to the PO immediately.
