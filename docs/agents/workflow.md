@@ -81,8 +81,8 @@ Merge with **Rebase and merge** (the only method the `main` ruleset allows): eve
 unverified; the signed originals are the branch commits `pr-guard` checked. If the pull request is behind `main`
 (the status check is strict), ask the agent to rebase its branch locally and push with `--force-with-lease`; do not use
 GitHub's "Update branch" button, which makes unsigned commits that `pr-guard` rejects. Then set the Jira task to Done and
-remove its `agent-*` label. The Jira GitHub integration (GitHub for Atlassian app, connected 2026-12-08 for
-`Thevindu-Senanayake/softwater` only) shows the branch, pull request and merge on the issue's Development panel because
+remove its `agent-*` label. The Jira GitHub integration (GitHub for Atlassian app; it was connected for the old repository
+`Thevindu-Senanayake/softwater` on 2026-12-08 and must also be connected for `Thevindu-Senanayake/softwater-v2`) shows the branch, pull request and merge on the issue's Development panel because
 the pull request title carries the Jira key; it does not change the status by itself (that would need a Jira automation
 rule). Remove the worktree:
 
