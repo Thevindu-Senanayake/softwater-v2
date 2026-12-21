@@ -95,9 +95,64 @@ tasks.test {
     }
 }
 
-// PI-01 adds the application entry point and enables the executable archive.
-tasks.bootJar {
-    enabled = false
+val e2eTest by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + sourceSets.testFixtures.get().output
+    runtimeClasspath += sourceSets.main.get().output + sourceSets.testFixtures.get().output
+}
+
+configurations[e2eTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
+configurations[e2eTest.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
+
+tasks.register<Test>("e2eTest") {
+    testClassesDirs = e2eTest.output.classesDirs
+    classpath = e2eTest.runtimeClasspath
+    shouldRunAfter("integrationTest")
+}
+
+tasks.check {
+    dependsOn("integrationTest", "e2eTest")
+}
+
+val schema = rootProject.layout.projectDirectory.dir("schema")
+val copyMigrations by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("generated/resources/db/migration"))
+    schema.file("modules.txt").asFile.readLines().filter { it.isNotBlank() }.forEach { module ->
+        from(schema.dir(module)) {
+            include("*.sql")
+            into(module)
+        }
+    }
+}
+
+tasks.processResources {
+    from(copyMigrations) { into("db/migration") }
+}
+
+// Collect all three suites even when verification runs on a fresh CI worker.
+tasks.withType<JacocoReportBase>().configureEach {
+    dependsOn("test", "integrationTest", "e2eTest")
+    executionData(fileTree(layout.buildDirectory.dir("jacoco")) {
+        include("test.exec", "integrationTest.exec", "e2eTest.exec")
+    })
+}
+
+tasks.jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.75".toBigDecimal()
+            }
+        }
+        rule {
+            element = "PACKAGE"
+            includes = listOf("com.softwater.platform.*", "com.softwater.identity.*")
+            limit {
+                counter = "LINE"
+                minimum = "0.85".toBigDecimal()
+            }
+        }
+    }
 }
 
 apply(from = "testing-layers.gradle.kts")

@@ -90,7 +90,8 @@ final class SpikePostgres implements AutoCloseable {
     }
 
     void stageMigration(String module, String filename) throws IOException {
-        var destination = Files.createDirectories(migrations.resolve("db/migration").resolve(module));
+        // Keep the staged subset separate from the full migrations on the application classpath.
+        var destination = Files.createDirectories(migrations.resolve("spike/db/migration").resolve(module));
         Files.copy(ROOT.resolve("schema").resolve(module).resolve(filename), destination.resolve(filename));
     }
 
@@ -101,7 +102,7 @@ final class SpikePostgres implements AutoCloseable {
                     .dataSource(ownerDataSource())
                     .defaultSchema(module)
                     .schemas(module)
-                    .locations("classpath:db/migration/" + module)
+                    .locations("classpath:spike/db/migration/" + module)
                     .outOfOrder(false)
                     .validateOnMigrate(true)
                     .baselineOnMigrate(false)
