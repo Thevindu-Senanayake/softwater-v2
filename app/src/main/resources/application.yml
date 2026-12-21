@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+    hikari: { maximum-pool-size: 20, minimum-idle: 5, connection-timeout: 5000, leak-detection-threshold: 20000 }
+  flyway: { enabled: false }
+  jpa: { open-in-view: false, hibernate: { ddl-auto: validate }, properties: { hibernate.jdbc.time_zone: UTC } }
+  mvc: { async: { request-timeout: 30s } }
+  servlet: { multipart: { max-file-size: 10MB, max-request-size: 10MB } }
+  modulith: { events: { jdbc: { schema: platform, schema-initialization: { enabled: false } } } }
+  batch: { jdbc: { initialize-schema: never, table-prefix: platform.batch_ }, job: { enabled: false } }
+  jackson: { default-property-inclusion: non_null }
+server:
+  tomcat: { connection-timeout: 20s, max-http-form-post-size: 10MB }
+  max-http-request-header-size: 16KB
+  shutdown: graceful
+management:
+  endpoints: { web: { exposure: { include: "health,info,prometheus" } } }
+  endpoint: { health: { probes: { enabled: true } } }
+  tracing: { sampling: { probability: 0.1 } }
+logging.structured.format.console: ecs
+softwater:
+  business-zone: Asia/Colombo
+  migration:
+    url: ${DB_URL}
+    user: ${DB_OWNER_USER}
+    password: ${DB_OWNER_PASSWORD}
+  security:
+    firebase-project-id: ${FIREBASE_PROJECT_ID}
+    jwk-set-uri: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
+    allowed-origins: ${ALLOWED_ORIGINS}
+    public-paths: [/v1/auth/login, /v1/auth/login/agent, /actuator/health/**]
+    principal-cache-ttl: 60s
+  identity:
+    allow-shared-idp-email: false
+  outbox: { poll-interval: 500ms, batch-size: 100, max-attempts: 10, mode: poller }
+  idempotency: { ttl: 24h }
+  http: { default-page-size: 20, max-page-size: 200 }
+  storage: { signed-url-ttl: PT15M }

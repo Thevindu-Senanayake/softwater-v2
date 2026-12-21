@@ -13,7 +13,7 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.DeserializationFeature;
@@ -55,9 +55,9 @@ class ObservabilitySpikeIT {
             try (var context = new SpringApplicationBuilder(ProbeConfiguration.class).properties(Map.of(
                     "server.port", "0",
                     "management.endpoints.web.exposure.include", "prometheus",
-                    "management.tracing.sampling.probability", "1.0",
                     "management.opentelemetry.tracing.export.otlp.endpoint", collector.baseUrl() + TRACE_PATH,
-                    "logging.structured.format.console", "ecs")).run()) {
+                    "logging.structured.format.console", "ecs"))
+                    .run("--management.tracing.sampling.probability=1.0")) {
                 var registry = context.getBean(MeterRegistry.class);
                 registry.counter("softwater.auth.failures", "reason", "spike").increment();
                 var port = context.getEnvironment().getRequiredProperty("local.server.port");
@@ -105,7 +105,7 @@ class ObservabilitySpikeIT {
         }
     }
 
-    @Configuration(proxyBeanMethods = false)
+    @TestConfiguration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = DataSourceAutoConfiguration.class,
             excludeName = {
                     "org.springframework.modulith.events.config.EventPublicationAutoConfiguration",

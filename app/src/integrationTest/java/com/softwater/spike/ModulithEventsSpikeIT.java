@@ -60,13 +60,14 @@ public class ModulithEventsSpikeIT {
 
         context = new SpringApplicationBuilder(ProbeConfiguration.class)
                 .web(WebApplicationType.NONE)
-                .properties(Map.of(
+                .initializers(ctx -> ctx.getEnvironment().getPropertySources().addFirst(
+                    new org.springframework.core.env.MapPropertySource("registryProbe", Map.of(
                         "spring.datasource.url", postgres.getJdbcUrl(),
                         "spring.datasource.username", postgres.getUsername(),
                         "spring.datasource.password", postgres.getPassword(),
                         "spring.modulith.events.jdbc.schema", "platform",
                         "spring.modulith.events.jdbc.schema-initialization.enabled", "true",
-                        "spring.modulith.events.completion-mode", "update"))
+                        "spring.modulith.events.completion-mode", "update"))))
                 .run();
         jdbc = context.getBean(JdbcTemplate.class);
         transaction = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));

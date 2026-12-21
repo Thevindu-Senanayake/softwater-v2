@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.firebase.admin)
 
     testFixturesImplementation(project(":contracts"))
+    testFixturesApi("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-batch-test")
@@ -75,7 +76,7 @@ configurations[integrationTest.runtimeOnlyConfigurationName].extendsFrom(configu
 tasks.register<Test>("integrationTest") {
     testClassesDirs = integrationTest.output.classesDirs
     classpath = integrationTest.runtimeClasspath
-    shouldRunAfter(tasks.test)
+    mustRunAfter(tasks.test)
 }
 
 tasks.withType<Test>().configureEach {
@@ -85,6 +86,10 @@ tasks.withType<Test>().configureEach {
 
 val selectedSpike = providers.systemProperty("spike").orElse("A")
 tasks.test {
+    val archive = tasks.bootJar.flatMap { it.archiveFile }
+    inputs.file(archive)
+    systemProperty("softwater.bootJar", archive.get().asFile.absolutePath)
+    inputs.file(rootProject.file(".github/workflows/ci.yml"))
     inputs.dir(rootProject.layout.projectDirectory.dir("schema"))
     inputs.file(rootProject.layout.projectDirectory.file("docs/boot4-spike.md"))
     inputs.file(rootProject.layout.projectDirectory.file("specs/00-DECISIONS.md"))
@@ -106,7 +111,7 @@ configurations[e2eTest.runtimeOnlyConfigurationName].extendsFrom(configurations.
 tasks.register<Test>("e2eTest") {
     testClassesDirs = e2eTest.output.classesDirs
     classpath = e2eTest.runtimeClasspath
-    shouldRunAfter("integrationTest")
+    mustRunAfter("integrationTest")
 }
 
 tasks.check {
@@ -116,7 +121,8 @@ tasks.check {
 val schema = rootProject.layout.projectDirectory.dir("schema")
 val copyMigrations by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("generated/resources/db/migration"))
-    schema.file("modules.txt").asFile.readLines().filter { it.isNotBlank() }.forEach { module ->
+    schema.file("modules.txt").asFile.readLines().forEach { module ->
+        require(module.isNotBlank()) { "Blank module in schema/modules.txt" }
         from(schema.dir(module)) {
             include("*.sql")
             into(module)

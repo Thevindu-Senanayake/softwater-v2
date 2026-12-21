@@ -95,3 +95,33 @@ Verified on 2026-12-10 with the 2026-12-08 catalog and Boot BOM pins above: Spri
 | S0-19 | PASS | `com.softwater.spike.ObservabilitySpikeIT` | `./gradlew integrationTest --tests '*ObservabilitySpikeIT'`. Pins checked on 2026-12-10: Spring Boot 4.2.0, Micrometer and Prometheus registry 1.18.0, Micrometer Tracing 1.8.0, OpenTelemetry 1.68.0, Logback 1.6.6 and WireMock 3.13.2. The scrape returned `jvm_memory_used_bytes` and `softwater_auth_failures_total{reason="spike"}`. The ECS console line contained the MDC `orgId` and the same trace ID as the OTLP protobuf POST received by WireMock. | In spec 01 §4.1 and §4.11, use `spring-boot-starter-opentelemetry` and set `management.opentelemetry.tracing.export.otlp.endpoint` to the HTTP collector URL including `/v1/traces`. For the probe, use `management.endpoints.web.exposure.include=prometheus`, `logging.structured.format.console=ecs` and `management.tracing.sampling.probability=1.0`. Micrometer supplies `traceId` in scope and the application supplies `orgId` through MDC. |
 | S0-20 | PASS | `com.softwater.spike.QueryCountSpikeIT` | `./gradlew integrationTest --tests '*QueryCountSpikeIT'`. Pins checked on 2026-12-10: datasource-proxy 1.11.0, HikariCP 7.1.0, PostgreSQL JDBC 42.7.14, Testcontainers 2.0.5 and PostgreSQL 16.16. A repository call executed two statements through Hikari. Clearing the thread-local counter before the call gave `assertMax(2)` success and `assertMax(1)` failure. | None. Specs 03 §9.5 and 04 I08 can use `ProxyDataSourceBuilder.countQuery()` and `QueryCountAssert.assertMax(n)` on the calling thread. The unit test classpath uses the unpackaged fixture classes in `build/classes/java/fixtureTest` so Spring Modulith treats them as test code. |
 | S0-21 | PASS | — | `./gradlew pitest` killed 3 of 3 mutations (100%) and wrote HTML and XML in `app/build/reports/pitest/`. `./gradlew test --tests '*TestRetrySpikeTest'` records the deliberate failure and second-attempt success in `app/build/test-results/test/TEST-com.softwater.spike.TestRetrySpikeTest.xml`. Pins checked on 2026-12-10: Gradle 9.3.1, Gradle PIT plugin 1.19.0, PIT 1.22.1, PIT JUnit 5 plugin 1.2.3, test-retry 1.6.6 and Boot-managed JUnit Platform 6.1.3. | In spec 07 §1.3, replace the provisional Gradle PIT plugin 1.15.0, JUnit 5 plugin 1.2.1 and test-retry 1.5.10 with 1.19.0, 1.2.3 and 1.6.6 respectively. In `app/build.gradle.kts`, declare the plugin aliases and apply `testing-layers.gradle.kts`. In the applied script, look up the `pitest` and `retry` extensions by name and configure them with Gradle's `withGroovyBuilder`, since that script cannot import the plugin extension types. Keep `addJUnitPlatformLauncher=false` to use the Boot-managed launcher instead of the 1.14.4 launcher the PIT plugin added to the test classpath. The applied script sets up test dependencies and isolates the mutation sample from the seven application modules. |
+
+
+## PI-01 configuration verification (2026-12-22)
+
+For spec 01 §4.2, checked the exact names below in `properties[].name` in
+`META-INF/spring-configuration-metadata.json` of each `org.springframework.boot:<artifact>:4.2.0` JAR.
+The Flyway metadata came from Maven Central and the other JARs from the Gradle cache.
+Metadata establishes names only. The application uses Flyway core directly and does not require Boot Flyway auto-configuration.
+
+| Artifact | Verified property names |
+| --- | --- |
+| `spring-boot` | `logging.structured.format.console` |
+| `spring-boot-actuator-autoconfigure` | `management.endpoints.web.exposure.include` |
+| `spring-boot-batch` | `spring.batch.job.enabled` |
+| `spring-boot-batch-jdbc` | `spring.batch.jdbc.initialize-schema`, `spring.batch.jdbc.table-prefix` |
+| `spring-boot-flyway` | `spring.flyway.enabled` |
+| `spring-boot-health` | `management.endpoint.health.probes.enabled` |
+| `spring-boot-hibernate` | `spring.jpa.hibernate.ddl-auto` |
+| `spring-boot-jackson` | `spring.jackson.default-property-inclusion` |
+| `spring-boot-jdbc` | `spring.datasource.hikari.connection-timeout`, `spring.datasource.hikari.leak-detection-threshold`, `spring.datasource.hikari.maximum-pool-size`, `spring.datasource.hikari.minimum-idle`, `spring.datasource.password`, `spring.datasource.url`, `spring.datasource.username` |
+| `spring-boot-jpa` | `spring.jpa.open-in-view`, `spring.jpa.properties` |
+| `spring-boot-micrometer-tracing` | `management.tracing.sampling.probability` |
+| `spring-boot-servlet` | `spring.servlet.multipart.max-file-size`, `spring.servlet.multipart.max-request-size` |
+| `spring-boot-tomcat` | `server.tomcat.connection-timeout`, `server.tomcat.max-http-form-post-size` |
+| `spring-boot-web-server` | `server.max-http-request-header-size`, `server.shutdown` |
+| `spring-boot-webmvc` | `spring.mvc.async.request-timeout` |
+
+S0-18 verifies the Hibernate map entry `spring.jpa.properties.hibernate.jdbc.time_zone`.
+S0-8 verifies `spring.modulith.events.jdbc.schema` and `spring.modulith.events.jdbc.schema-initialization.enabled`.
+The `softwater.*` settings are application properties from spec 01 §4.2.
