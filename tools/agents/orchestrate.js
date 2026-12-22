@@ -306,6 +306,7 @@ async function step(s, max) {
       if (ask) {
         await comment(t.key, ask[0].trim());
         await labels(t.key, ['agent-blocked'], ['agent-claimed']);
+        await toStatus(t.key, 'Stop and ask');
         t.phase = 'blocked';
         note(t.id, 'STOP-AND-ASK posted to Jira · waiting for an answer', 'wait');
         return wake('blocked', t, { question: ask[0].trim(), log: t.proc.log });
@@ -421,6 +422,7 @@ async function main() {
     const text = fs.readFileSync(file, 'utf8').trim();
     await comment(t.key, `ANSWER to STOP-AND-ASK ${id}\n\n${text}`);
     await labels(t.key, ['agent-claimed'], ['agent-blocked']);
+    await toStatus(t.key, 'In Progress');
     if (!resumeBuilder(t, `Answer to your STOP-AND-ASK from the maintainer:\n\n${text}\n\nContinue the task from the committed state following AGENTS.md.`, 'answer')) t.phase = 'pr';
     save(s); return;
   }
