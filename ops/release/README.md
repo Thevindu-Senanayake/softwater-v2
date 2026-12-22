@@ -39,7 +39,7 @@ approved infrastructure isolated from review and the slice 16 tooling.
 | File | Format |
 |---|---|
 | staging-postgres.env | Raw PostgreSQL bootstrap password for POSTGRES_PASSWORD_FILE |
-| staging-flyway.env | Flyway configuration with flyway.password for softwater_owner |
+| staging-flyway.env | Flyway properties file (mounted as flyway.conf, plain `key=value` lines, not shell syntax) with one line `flyway.password=...` for softwater_owner |
 | staging-api.env | Spring properties with spring.datasource.password for softwater_app and staging application settings |
 
 4. Render the Compose file from a trusted checkout of main. Terraform validates
