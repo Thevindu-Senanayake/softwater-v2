@@ -101,8 +101,9 @@ org invokes migrate --mode reload --org for that org. Slice 16 enforces
 LOAD_FAILED, LOADED or RECONCILED and rejects APPROVED and LIVE.
 
 A migration failure leaves the API down. Inspect the failed module before
-retrying. A failed probe leaves the previous successful staging-current link
-unchanged. For an application rollback verify schema compatibility, export the
+retrying. A failed probe stops the new API, restarts the previous release when one
+exists (the schema stays migrated forward, so check compatibility) and fails the
+workflow; the staging-current link stays on the previous successful release. For an application rollback verify schema compatibility, export the
 same STAGING_UID and STAGING_GID as above and run these commands from the
 previous successful release directory. Otherwise stop and arrange a verified
 staging restore. Never clean Flyway history or delete the data volume.

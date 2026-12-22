@@ -123,6 +123,17 @@ jobs:
             "${reload[@]}" run --rm -T migrate --mode reload --org "$2" </dev/null
           fi
           "${stack[@]}" up -d --force-recreate api
-          "${stack[@]}" run --rm -T probe </dev/null
+          if ! "${stack[@]}" run --rm -T probe </dev/null; then
+            "${stack[@]}" stop api </dev/null || true
+            prev=$(readlink -f /srv/softwater/compose/staging-current || true)
+            if [[ -n "$prev" && "$prev" != "$1" && -f "$prev/compose.yaml" ]]; then
+              echo "probe failed; restoring previous release $prev (schema is already migrated forward)" >&2
+              prevstack=(docker compose --project-name softwater-staging -f "$prev/compose.yaml")
+              "${prevstack[@]}" up -d --force-recreate api </dev/null &&
+                "${prevstack[@]}" run --rm -T probe </dev/null ||
+                echo "previous release did not recover; staging API is down" >&2
+            fi
+            exit 1
+          fi
           ln -sfn "$1" /srv/softwater/compose/staging-current
           DEPLOY

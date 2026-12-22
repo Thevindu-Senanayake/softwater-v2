@@ -60,7 +60,7 @@ test('deployRunsFlyway', () => {
   const steps = ['stat -c', 'up -d --wait db', 'stop api', 'run --rm -T flyway',
     '-url=jdbc:postgresql://db:5432/softwater_staging -user=softwater_owner',
     '-schemas="$module" -locations="filesystem:/flyway/sql/$module" -cleanDisabled=true migrate',
-    'up -d --force-recreate api', 'run --rm -T probe', 'ln -sfn'];
+    'up -d --force-recreate api', 'run --rm -T probe', 'restoring previous release', 'ln -sfn'];
   let last = -1;
   for (const step of steps) {
     const index = remote.indexOf(step);
