@@ -292,7 +292,7 @@ the release gating of slices 5 and 10 then passes.
 | SR13-04 | Registration, duplicate warning, priority, status, duration, overdue (§4.3, §4.4) | 2.5 | SR13-03, PI3-07, C2-10 |
 | SR13-05 | Work order, assignments, committee records, history, printable data (§4.5) | 2.0 | SR13-04, C2-09 |
 | SR13-06 | Resolutions with the slice 2, 5 and 11 calls, preview, idempotency (§4.6) | 4.0 | SR13-04, C2-08, IN5-07, MB11-04, MB11-11 |
-| SR13-07 | `ServiceRequestLink`, `ServiceRequestMaterials`, ticket target (§4.8) | 1.5 | SR13-04, IN5-05, IV10-09 |
+| SR13-07 | `ServiceRequestLink`, `ServiceRequestMaterials`, ticket target (§4.8) | 1.5 | SR13-04, IN5-05, IN5-06, IV10-09 |
 | SR13-08 | Combined GI + SI + MCN processing with summary and overlap warning (§4.7) | 3.0 | SR13-07, IN5-05, IV10-09, IV10-07 |
 | SR13-09 | Closure, cancellation, follow-up (§4.9) | 1.5 | SR13-06, SR13-08 |
 | SR13-10 | SMS events, dashboard, profile, audit (§4.10) | 1.5 | SR13-09 |
