@@ -18,6 +18,7 @@ const norm = s => s.replace(/(^|\s)\d+\.(?=\s)/g, '').replace(/[*_`#|\-\[\]>\sâ˜
   for (const id of taskIds()) {
     const f = live[K[id]]; if (!f) { errs.push(`${id}: no issue ${K[id]}`); continue; } n++;
     const p = P[id], b = brief(id), done = !/^W\d+$/.test(p.sprint);
+    if (done && (f.customfield_10020 || []).length && /^T0-SPIKE/.test(id)) errs.push(`${id}: a Done spike must have no sprint`);
     if (!done) {
       if (f.duedate !== p.due) errs.push(`${id}: due ${f.duedate} != ${p.due}`);
       const sp = (f.customfield_10020 || []).map(s => s.name); if (!sp.includes(SPRINT_NAME[p.sprint])) errs.push(`${id}: sprint ${sp} != ${SPRINT_NAME[p.sprint]}`);
@@ -28,7 +29,7 @@ const norm = s => s.replace(/(^|\s)\d+\.(?=\s)/g, '').replace(/[*_`#|\-\[\]>\sâ˜
     const have = new Set((f.issuelinks || []).filter(l => l.type.name === 'Blocks' && l.inwardIssue).map(l => l.inwardIssue.key));
     const hv2 = new Set((f.issuelinks || []).filter(l => l.type.name === 'Blocks' && l.outwardIssue).map(l => l.outwardIssue.key));
     for (const pre of dag[id] || []) if (K[pre] && !(have.has(K[pre]) || hv2.has(K[pre]))) errs.push(`${id}: no Blocks link with prerequisite ${pre}`);
-    for (const s of b.subtasks) { const sf = live[SK[s.id]]; ns++; if (!sf) errs.push(`${s.id}: no subtask issue`); else if (!sf.summary.startsWith(s.id + ':')) errs.push(`${s.id}: summary ${sf.summary}`); else if (sf.parent && sf.parent.key !== K[id]) errs.push(`${s.id}: wrong parent`); }
+    for (const s of b.subtasks) { const sf = live[SK[s.id]]; ns++; if (!sf) errs.push(`${s.id}: no subtask issue`); else { if (!sf.summary.startsWith(s.id + ':')) errs.push(`${s.id}: summary ${sf.summary}`); if (sf.parent && sf.parent.key !== K[id]) errs.push(`${s.id}: wrong parent`); if (sf.customfield_10016 !== +s.est) errs.push(`${s.id}: points ${sf.customfield_10016} != ${s.est}`); } }
   }
   console.log(`checked ${n} tasks, ${ns} subtasks; differences ${errs.length}`); errs.slice(0, 60).forEach(e => console.log('  ' + e)); process.exit(errs.length ? 1 : 0);
 })().catch(e => { console.error(e.message); process.exit(2); });
