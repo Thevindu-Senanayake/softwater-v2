@@ -23,10 +23,14 @@ test('stagingIsTheOnlyConfiguredEnvironment', () => {
   assert.match(deploy, /docker compose --project-name softwater-staging/);
   assert.match(staging, /provider\s+= "DigitalOcean"/);
   assert.doesNotMatch(staging, /^\s*resource\s/m);
-  for (const [role, name] of Object.entries({ admin: 'swadmin', owner: 'softwater', deploy: 'deploy' })) {
+  const accounts = { admin: 'swadmin', owner: 'softwater', deploy: 'deploy' };
+  const assignments = Object.entries(accounts).map(([role, name]) => role + ' = "' + name + '"');
+  assert.equal(read('env/staging.tfvars').trim().replace(/\s+/g, ' '),
+    'accounts = { ' + assignments.join(' ') + ' }');
+  for (const [role, name] of Object.entries(accounts)) {
     assert.ok(staging.includes('var.accounts.' + role + ' == "' + name + '"'));
-    assert.ok(workflow.includes(role + ' = "' + name + '"'));
   }
+  assert.doesNotMatch(workflow, />\s*\S*staging\.tfvars/);
   assert.match(workflow, /plan -var-file=env\/staging\.tfvars/);
 });
 

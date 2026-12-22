@@ -33,8 +33,6 @@ jobs:
         run: |
           set -euo pipefail
           terraform -chdir=ops/release init -backend=false
-          mkdir -p ops/release/env
-          printf '%s\n' 'accounts = { admin = "swadmin", owner = "softwater", deploy = "deploy" }' > ops/release/env/staging.tfvars
           terraform -chdir=ops/release plan -var-file=env/staging.tfvars -input=false -out=staging.plan
           terraform -chdir=ops/release show -json staging.plan |
             jq -er '.planned_values.outputs.staging_compose.value' > compose.yaml

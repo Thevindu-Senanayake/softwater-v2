@@ -46,8 +46,8 @@ approved infrastructure isolated from review and the slice 16 tooling.
    the existing account names and describes the Droplet and access policy.
    The deployment checks the remote identity, groups and directory ownership.
    Host bootstrap and gateway enrollment remain administrator operations.
-   No cloud token or Terraform apply is needed. In a fresh checkout run the
-   same non-secret input setup as CI before planning. Run these commands
+   No cloud token or Terraform apply is needed. CI and local plans use the
+   committed env/staging.tfvars containing only account names. Run these commands
    from the repository root with Terraform and jq available.
 
 ```bash
@@ -55,8 +55,6 @@ set -euo pipefail
 export STAGING_UID=$(id -u softwater) STAGING_GID=$(id -g softwater)
 terraform -chdir=ops/release init -backend=false
 terraform -chdir=ops/release validate
-mkdir -p ops/release/env
-printf '%s\n' 'accounts = { admin = "swadmin", owner = "softwater", deploy = "deploy" }' > ops/release/env/staging.tfvars
 terraform -chdir=ops/release plan -var-file=env/staging.tfvars -out=staging.plan
 terraform -chdir=ops/release show -json staging.plan |
   jq -er '.planned_values.outputs.staging_compose.value' > /srv/softwater/compose/staging.yaml
@@ -88,8 +86,8 @@ ALTER ROLE softwater_app SET row_security = on;
 ## Deployment and rollback
 
 Use workflow dispatch on main or the 01:00 Colombo nightly schedule. Both use
-GitHub-hosted Ubuntu runners and pinned SSH host keys. The build requires
-PI-01 to enable bootJar. A missing archive stops the workflow before SSH.
+GitHub-hosted Ubuntu runners and pinned SSH host keys. The build runs
+`:app:bootJar`. A missing archive stops the workflow before SSH.
 Each release lands in /srv/softwater/releases/staging-RUN-ATTEMPT. Compose
 waits for Postgres 16, stops the API, migrates each module with Flyway in
 schema/modules.txt order, then starts Java 21 and probes health. Check the
