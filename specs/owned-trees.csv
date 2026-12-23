@@ -1,0 +1,11 @@
+path,owners,note
+app/src/main/resources/outputs/fonts/,OP15-03,bundled font files; the card owns the whole folder
+app/src/main/resources/outputs/templates/,OP15-06 OP15-11,one HTML template per document type; OP15-11 edits what OP15-06 created
+tools/ci/test/,PI-02,bash fixtures I-SCH-001..005
+LayerSmoke*,TM-01,one sample test per layer
+migration-lib/**,TM-06A,migration library module
+tools/migrate/**,TM-06A,migration CLI module
+tools/migrate/src/test/resources/jsonl-fixtures/**,TM-06A,JSONL fixtures
+tools/reconcile/src/**,TM-08,reconcile CLI module
+tools/reconcile/src/integrationTest/**/ReconcileCheckFailsOnCorruptionIT.java,TM-08,one method per query id
+tools/reconcile/src/test/**/ReportSchemaTest.java,TM-08,report schema test

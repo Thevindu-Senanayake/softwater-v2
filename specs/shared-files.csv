@@ -8,3 +8,4 @@ specs/14-sw3-cash-and-bank.md,edits to own section only
 .github/workflows/ci.yml,append-only: one job per card
 app/src/test/java/com/softwater/architecture/ArchitectureTests.java,append-only: one rule or test per card
 app/src/main/resources/application.yml,append-only: one top-level block per module
+app/src/main/java/com/softwater/cashbank/internal/issued/IssuedChequeService.java,edit only your own methods: CB4-08 creates, CB4-11 adds field rules, PV9-08 adds cancel handling

@@ -5,7 +5,8 @@
 //   R1 two cards both "create" the same file                     (one owner per new file; use create/modify to share)
 //   R2 a "modify" row whose file is not on main and has no creator among the card's ancestors
 //   R3 a "create" row for a file that already exists on main      (say create/modify or replace; skipped for DONE cards)
-//   R4 a directory or wildcard row                                (name each file)
+//   R4 a directory or wildcard row                                (name each file, or register an owned tree in specs/owned-trees.csv)
+//   R7 owners of one registered tree must be ordered by the DAG; R8 a tree registry entry that no row uses
 //   R5 a file written by cards the DAG does not order             (register it in specs/shared-files.csv with a policy)
 // Known, accepted findings live in specs/ownership-baseline.csv as `rule,card,path`; only new findings fail.
 'use strict';
@@ -32,6 +33,8 @@ function analyze() {
     for (const p of dag.get(id) || []) { s.add(p); for (const a of anc(p)) s.add(a); } return s; };
   const onMain = new Set(cp.execSync('git ls-files', { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean));
   const shared = new Map(csv('specs/shared-files.csv').map(c => [c[0], c[1]]));
+  const trees = new Map(csv('specs/owned-trees.csv').map(c => [c[0], c[1].split(' ').filter(Boolean)]));
+  const treeUsed = new Set();
 
   const rows = [], done = new Set();
   const dir = path.join(ROOT, 'jira', 'tasks');
@@ -40,12 +43,15 @@ function analyze() {
     if (/^module:\s*v1\s*$/m.test(t)) continue;
     if (/^due:\s*DONE\s*$/m.test(t)) done.add(id);
     const sec = (t.split(/^## Files to create or modify\s*$/m)[1] || '').split(/^## /m)[0];
+    // path macros: Paths: `C/` = `app/src/main/java/...`; a row path starting with a macro is expanded
+    const macros = [...sec.matchAll(/`([A-Za-z]+\/)`\s*=\s*`([^`]+)`/g)].map(m => [m[1], m[2]]);
     for (const line of sec.split('\n')) {
       const m = line.match(/^\|\s*(.+?)\s*\|\s*(create\/modify|create|modify|delete)\b[^|]*\|/i);
       if (!m) continue;
       let last = '';
       for (const raw of [...m[1].matchAll(/`([^`]+)`/g)].map(x => x[1])) for (const p0 of expand(raw).flatMap(x => x.split(/,\s+/))) {
         let p = p0;
+        for (const [k, v] of macros) if (p.startsWith(k)) { p = v + p.slice(k.length); break; }
         if (p.includes('/')) last = p.slice(0, p.lastIndexOf('/') + 1); else if (last) p = last + p;
         rows.push({ id, path: p, act: m[2].toLowerCase() });
       }
@@ -55,7 +61,9 @@ function analyze() {
   const found = []; // {rule, card, path, msg}
   const add = (rule, card, p, msg) => found.push({ rule, card, path: p, msg });
   const by = new Map();
-  for (const r of rows) { if (/\*|\/$/.test(r.path)) { add('R4', r.id, r.path, `directory or wildcard row '${r.path}': name each file`); continue; }
+  for (const r of rows) { if (/\*|\/$/.test(r.path)) {
+      if (trees.has(r.path) && trees.get(r.path).includes(r.id)) { treeUsed.add(r.path); continue; }
+      add('R4', r.id, r.path, `directory or wildcard row '${r.path}': name each file or register an owned tree`); continue; }
     if (!by.has(r.path)) by.set(r.path, []); by.get(r.path).push(r); }
   const ordered = (a, b) => anc(a).has(b) || anc(b).has(a);
 
@@ -74,6 +82,11 @@ function analyze() {
       for (let i = 0; i < writers.length; i++) for (let j = i + 1; j < writers.length; j++) if (!ordered(writers[i], writers[j])) bad.push(`${writers[i]}/${writers[j]}`);
       if (bad.length) add('R5', writers[0], p, `written by ${writers.length} cards, ${bad.length} pairs unordered (e.g. ${bad.slice(0, 2).join(', ')}): register it in specs/shared-files.csv`);
     }
+  }
+  for (const [p, owners] of trees) {
+    if (!treeUsed.has(p)) { add('R8', '-', p, 'listed in specs/owned-trees.csv but no brief row uses it'); continue; }
+    for (let i = 0; i < owners.length; i++) for (let j = i + 1; j < owners.length; j++)
+      if (!ordered(owners[i], owners[j])) add('R7', owners[i], p, `tree owners ${owners[i]} and ${owners[j]} are not ordered by the DAG`);
   }
   for (const p of shared.keys()) if (!by.has(p)) add('R6', '-', p, 'listed in specs/shared-files.csv but no brief writes it');
   return found;
