@@ -10,7 +10,7 @@ const { spawnSync } = require('child_process');
 const LINT = path.resolve(__dirname, '..', 'lint-ownership.js');
 
 // cards: { ID: { deps: [..], rows: ['`a/b.java` | create'], done } }; mainFiles: tracked paths; shared: registry lines
-function repo(cards, { mainFiles = [], shared = [] } = {}) {
+function repo(cards, { mainFiles = [], shared = [], trees = [] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'own-'));
   fs.mkdirSync(path.join(root, 'jira', 'tasks'), { recursive: true });
   fs.mkdirSync(path.join(root, 'specs'));
@@ -23,6 +23,7 @@ function repo(cards, { mainFiles = [], shared = [] } = {}) {
   }
   fs.writeFileSync(path.join(root, 'specs', 'task-dag.csv'), dag.join('\n') + '\n');
   fs.writeFileSync(path.join(root, 'specs', 'shared-files.csv'), 'path,policy\n' + shared.join('\n') + '\n');
+  fs.writeFileSync(path.join(root, 'specs', 'owned-trees.csv'), 'path,owners,note\n' + trees.join('\n') + '\n');
   for (const f of mainFiles) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), 'x'); }
   const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
   git('init', '-q'); git('add', '-A'); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x', '--no-gpg-sign');
@@ -65,6 +66,19 @@ test('R6 a registry entry nobody writes is reported', () => {
 test('brace lists and bare names expand', () => {
   const r = run(repo({ A: { rows: ['f/Fake{One,Two}.java | create'] }, B: { rows: ['f/FakeTwo.java | create'] } }));
   assert.match(r.out, /\[R1\] f\/FakeTwo\.java/);
+});
+test('R4 is lifted by a registered owned tree, R7 needs its owners ordered, R8 flags an unused entry', () => {
+  const cards = { A: { rows: ['f/dir/ | create'] }, B: { rows: ['f/dir/ | modify'] } };
+  const reg = (owners, p = 'f/dir/') => ({ trees: [`${p},${owners},x`] });
+  assert.strictEqual(run(repo({ A: cards.A }, reg('A'))).code, 0);
+  assert.match(run(repo(cards, reg('A B'))).out, /\[R7\]/);
+  assert.strictEqual(run(repo({ A: cards.A, B: { deps: ['A'], rows: cards.B.rows } }, reg('A B'))).code, 0);
+  assert.match(run(repo({ A: cards.A }, reg('A', 'f/other/'))).out, /\[R8\]|\[R4\]/);
+});
+test('path macros expand (Paths: `C/` = `...`)', () => {
+  const root = repo({ A: { rows: ['C/X.java | create'] }, B: { rows: ['C/X.java | create'] } });
+  for (const id of ['A', 'B']) { const f = path.join(root, 'jira', 'tasks', id + '.md'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('| Path |', 'Paths: `C/` = `app/main/`\n\n| Path |')); }
+  assert.match(run(root).out, /\[R1\] app\/main\/X\.java/);
 });
 test('the committed briefs pass with the committed baseline', () => {
   const r = spawnSync('node', [LINT], { encoding: 'utf8' });

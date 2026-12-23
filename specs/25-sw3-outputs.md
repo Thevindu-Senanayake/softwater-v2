@@ -187,7 +187,7 @@ Comparisons are this month against the previous month and the same month last ye
 | OP15-08 | Report framework: CSV, Excel, PDF, scope, background jobs (§4.5) | 2.5 | OP15-02 |
 | OP15-09 | Dashboards: levels, scope, providers, drill-down (§4.6) | 2.5 | OP15-02, PI3-04 |
 | OP15-10 | Providers wired in the owners' modules (document, report, indicator) for the PO3 R5 reports, the two basic statements (PO4 Q5) and §4.6 | 3.0 | OP15-08, OP15-09, PI3-10, C2-10, L3-10, CB4-09, IN5-11, RC6-11, SU7-09, PU8-07, PV9-09, IV10-14, MB11-13, AG12-10, SR13-10 |
-| OP15-11 | Priority 03 bill and receipt layouts, thermal specification, report and dashboard register reconciled | 1.5 | OP15-04, OP15-05, OP15-10; client input Priority 03 (by 15 Jan) |
+| OP15-11 | Priority 03 bill and receipt layouts, thermal specification, report and dashboard register reconciled | 1.5 | OP15-04, OP15-05, OP15-06, OP15-10; client input Priority 03 (by 15 Jan) |
 | OP15-12 | E2E and hardening (§8) | 1.5 | OP15-06, OP15-07, OP15-11 |
 
 **Total: 24.5 ideal days.**
