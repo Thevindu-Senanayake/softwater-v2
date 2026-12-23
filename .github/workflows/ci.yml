@@ -25,6 +25,8 @@ jobs:
       - run: node tools/lint-briefs.js
         env:
           LINT_SKIP_V1: '1'
+      - run: node tools/lint-ownership.js
+      - run: node --test tools/test/lint-ownership.test.js
 
   unit-and-architecture:
     runs-on: ubuntu-latest
