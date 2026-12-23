@@ -80,6 +80,16 @@ test('path macros expand (Paths: `C/` = `...`)', () => {
   for (const id of ['A', 'B']) { const f = path.join(root, 'jira', 'tasks', id + '.md'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('| Path |', 'Paths: `C/` = `app/main/`\n\n| Path |')); }
   assert.match(run(root).out, /\[R1\] app\/main\/X\.java/);
 });
+test('a task branch that creates its own file is not an R3 against the base branch', () => {
+  const root = repo({ A: { rows: ['f/X.java | create'] } });
+  const g = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
+  const base = g('rev-parse', 'HEAD').stdout.trim();
+  fs.mkdirSync(path.join(root, 'f')); fs.writeFileSync(path.join(root, 'f', 'X.java'), 'x');
+  g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'y', '--no-gpg-sign');
+  assert.match(spawnSync('node', [LINT, '--root', root], { encoding: 'utf8' }).stderr, /\[R3\]/);
+  const r = spawnSync('node', [LINT, '--root', root, '--base', base], { encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr);
+});
 test('the committed briefs pass with the committed baseline', () => {
   const r = spawnSync('node', [LINT], { encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);

@@ -8,6 +8,7 @@
 //   R4 a directory or wildcard row                                (name each file, or register an owned tree in specs/owned-trees.csv)
 //   R7 owners of one registered tree must be ordered by the DAG; R8 a tree registry entry that no row uses
 //   R5 a file written by cards the DAG does not order             (register it in specs/shared-files.csv with a policy)
+// "On main" means the base ref: --base REF, else origin/main when it exists, else the working tree (git ls-files).
 // Known, accepted findings live in specs/ownership-baseline.csv as `rule,card,path`; only new findings fail.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -16,6 +17,10 @@ const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const ROOT = path.resolve(opt('--root', path.join(__dirname, '..')));
 
+function git(...args) {
+  const r = cp.spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+  return r.status === 0 ? r.stdout : '';
+}
 function expand(p) {
   const m = p.match(/\{([^{}]+)\}/);
   return m ? m[1].split(',').flatMap(x => expand(p.replace(m[0], x.trim()))) : [p];
@@ -31,7 +36,9 @@ function analyze() {
   const memo = new Map();
   const anc = id => { if (memo.has(id)) return memo.get(id); const s = new Set(); memo.set(id, s);
     for (const p of dag.get(id) || []) { s.add(p); for (const a of anc(p)) s.add(a); } return s; };
-  const onMain = new Set(cp.execSync('git ls-files', { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean));
+  // files on the base branch, not on this branch: a task branch creates its own files, which must not count as "already on main"
+  const ref = opt('--base', '') || (git('rev-parse', '--verify', '-q', 'origin/main') ? 'origin/main' : '');
+  const onMain = new Set((ref ? git('ls-tree', '-r', '--name-only', ref) : git('ls-files')).split('\n').filter(Boolean));
   const shared = new Map(csv('specs/shared-files.csv').map(c => [c[0], c[1]]));
   const trees = new Map(csv('specs/owned-trees.csv').map(c => [c[0], c[1].split(' ').filter(Boolean)]));
   const treeUsed = new Set();
