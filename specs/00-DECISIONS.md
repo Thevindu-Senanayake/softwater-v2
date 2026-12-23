@@ -77,7 +77,7 @@ Exactly one owner each. "Spec section" is where the owner's spec must hold it (n
 - Evidence: verifier recommendations V-004/V-005/V-006 (report s1 and s7 items 4-5); v1 behaviour locations: `connection-service/src/loan/loan.service.ts:194-375`, `fund/fund.service.ts:195-300`, `recovery/recovery.service.ts:225-330`, `concession/concession.service.ts` (approveConcession ledger block), `org-service/src/current-asset-account-service/current-asset-account.service.ts:66-105` (opening balance Dr cash / Cr EQUITY_INITIAL_BALANCE), `ledger-service/src/ledger/operator-ledger-entry/operator-ledger-entry.service.ts:62-95` (invoice adjustment on approval), `ledger-service/src/connection-receipt/receipt-unrecognized.service.ts:52-138`.
 - Marker: CONFIRMED-BY-EVIDENCE for rows 1-15, 19-24; rows 16-18 DEFAULT-NEEDS-HUMAN (finance: account model - masters in identity, registry fed by billing; alternative is a ledger-owned master).
 
-### D-005 Account masters in identity, registry fed by billing, LedgerDirectory by billing (V-006, V-005, V-009)
+### D-005 Account masters in identity, registry fed by billing, LedgerDirectory by billing (V-006, V-005, V-009) — SUPERSEDED by spec 11
 - Decision: see D-004 rows 15-18. Identity exposes `CashAccountQuery`, `ExpenseCategoryQuery`, `IncomeAccountQuery` (+ enums `CashAccountType`, `CurrentAssetAccountType`, `ExpenseCategoryType`, `IncomeCategoryType`) and publishes `AccountDefined/AccountRenamed/AccountDeactivated`. Customers publishes `PartyAccountChanged`. Billing is the only caller of `AccountRegistryApi`. Ledger depends on `platform` only; its `OrgCreated` listener is removed.
 - Evidence: 00 s4 rule 4 ("ledger depends on nothing but platform"); 03 s1.2 forbids a customers -> ledger dependency; v1 `org-service/src/current-asset-account-service/current-asset-account.service.ts:48-64` allocates account codes in org-service (so identity already owned the masters).
 - Rejected: ledger-owned masters (ledger would need cash-account CRUD, permission CASH_ACCOUNT_*, which are org settings); customers calling the registry (illegal edge).
@@ -111,7 +111,7 @@ Final names: identity `BillPrintQuery` (not `BillPrintSetupQuery`), `UserApi.dis
 - SYNC: the consumer is a plain `@EventListener` + `@Transactional(propagation = MANDATORY)`, runs inside the publisher's transaction, failure rolls the publisher back. `@Async` on such listeners is forbidden (ArchUnit `syncEventsMustNotBeAsync`). ASYNC: consumer is `@ApplicationModuleListener` (after commit, JDBC event publication registry, at-least-once, handler idempotent by `eventId` via `processed_event`). `EventPublisher.publish` = outbox row + Spring publication; `publishLocal` = Spring publication only. A producer may deliver one event to both kinds of listeners with one `publish`/`publishLocal` call. Each event in the catalogue states delivery and outbox. Marker: CONFIRMED-BY-EVIDENCE (resolves 03 DEV-3 vs 04 `BEFORE_COMMIT`: `BEFORE_COMMIT` is not used).
 
 ### D-012 Organisation id type (V-011)
-`java.util.UUID` everywhere (API parameters, event fields, TenantContext). The record `OrgId` of 01 is deleted. v1 organisation ids are strings `ORG<n>` (`org-service/src/org/org-id-store/org-id-store.service.ts:29,34`) and become `identity.org.code`; the uuid is generated at migration (D-029). Marker: CONFIRMED-BY-EVIDENCE.
+`java.util.UUID` everywhere (API parameters, event fields, TenantContext). The record `OrgId` of 01 is deleted. v1 organisation ids are strings `ORG<n>` (`org-service/src/org/org-id-store/org-id-store.service.ts:29,34`) and their mapping to `identity.org.code` is **replaced by D-S3-06**; the uuid is generated at migration (D-029). Marker: CONFIRMED-BY-EVIDENCE.
 
 ### D-013 Platform shared-kernel additions (V-011)
 Added to platform with exact signatures in `contracts/`: `Money` (`amount()` accessor, `signum()`, `negate()`, `abs()`, `max/min`, `times`, `dividedBy`, `sum`), `Ids`, `TaskIds`, `TenantContext` (`requireOrg`, `zoneId`, `runAs`, `runAsPlatform`), `EventPublisher/EventEnvelope/ExternalEventSink/AggregateEvent`, `ErrorCode/BusinessException/NotFoundException`, `PageRequest/PageResponse/KeysetPage/AllowUnbounded`, `Idempotent`, `RequiresPermission/RequiresRole/Authenticated/PublicEndpoint`, `BusinessClock`, `FinancialPeriods/OperationPeriod`, `AuditLog/AuditEntry`, `FileStorage`, `SecretCipher`, `TaskRetryHandler`, `installment.*`. `ApiException` is not created. Marker: CONFIRMED-BY-EVIDENCE.
@@ -211,7 +211,7 @@ Every spec (01-05, 07) ends with a mandatory section `## Assumptions and unknown
 ### D-039 Gradle and CI ownership (V-023, V-049)
 01 T1 owns `settings.gradle.kts`, `app/build.gradle.kts` and the version catalog and registers the `integrationTest` and `e2eTest` source sets once with `testFixtures` classpaths; 07 X2 only EXTENDS (extra tasks, plugins) and never re-registers them. Coverage gates: JaCoCo 75 % overall, 85 % for `platform` and `identity`, 90 % line / 85 % branch for `ledger.internal.posting|balance`, 90 / 85 for `billing.calc` (07's higher numbers for those two packages are kept); PIT targets `com.softwater.billing.calc.*` and `com.softwater.ledger.internal.posting.*`. CI: 07 s1.4 is the target pipeline, 01 s4.13 is stage one of it; roles are created by `docker/postgres/init/01-roles.sql` (`softwater_owner`, `softwater_app`); no migration creates roles. Added CI jobs: `contracts-javac`, `schema-check`. Marker: CONFIRMED-BY-EVIDENCE.
 
-### D-040 Permission mapping for v1 endpoints without permissions (report s7 #13, 03 OQ-1, 05 D-INV-11)
+### D-040 Permission mapping for v1 endpoints without permissions (report s7 #13, 03 OQ-1, 05 D-INV-11) — SUPERSEDED by spec 11
 Default-deny stays. For each v1 endpoint that declared empty `@RequirePermissions()`, the endpoint requires the permission named in the spec table; the identity seed (`schema/identity/V2__identity_seed_reference.sql`) and the migration grant that permission to every v1 role that today reaches the screen (07 s3.4 row 2 adds the role->permission rule). Roles named in 07's authz matrix (accountant, cashier, meter reader, customer) are tenant data: 07 X-task creates them in a test fixture `SeedRoles` (not in production seed). Marker: DEFAULT-NEEDS-HUMAN (product + customer admins).
 
 ### D-041 Plan-creation event payloads (V-019)
@@ -433,7 +433,7 @@ Sources: `99-verification-report-2a.md` (R2A-nnn) and `99-verification-report-2b
 - Decision: the following inputs have no provider today. Until the owner role confirms by committing `docs/inputs/EXT-n.md` (what, where, date), the dependent tasks are tier 2 and their cards say so in the first line of `Preconditions`. EXT-1 anonymised v1 MySQL snapshot (owner role ops; tasks TM-03, TM-04, TM-05, TM-09, LG-13, CUST-15, BILL-28, INV-9 golden-master part, PI-17); EXT-2 runnable v1 sandbox with libfaketime (ops; TM-04); EXT-3 recorded v1 HTTP traffic (ops; TM-10); EXT-4 v1 performance baseline on dataset M (ops; TM-12); EXT-5 staging environment (ops; TM-14); EXT-6 finance sign-off of golden-master scenarios (finance lead; TM-05, human gate HG-4). A-EXT-01..06 in `06-contracts.md` s11.
 - Marker: DEFAULT-NEEDS-HUMAN (ops lead and finance lead).
 
-### D-093 Customer users get `Role.USER` and no role assignment (R2A-005)
+### D-093 Customer users get `Role.USER` and no role assignment (R2A-005) — SUPERSEDED by spec 11
 - Decision: `UserApi.create(new CreateUser(orgId, Role.USER, ..., roleId = null, isReader = false, sendInvite = false, origin = null))` for customers; they hold no `user_role`, hence no permission (v1 `auth-user-service/src/customer` code sets no role; `Role` has only USER, ADMIN, AGENT, OBSERVER, `role.const.ts:6-11`). Marker: ASSUMED-DEFAULT (A-CUS-13, owner product).
 
 ### D-094 Registrations of this part
@@ -492,3 +492,32 @@ Found while writing the 139 Jira briefs (jira/brief-gaps.md G-01..G-31) and by t
 - Decision: `schema/platform/V3__platform_batch.sql` creates the job-instance sequence as `platform.batch_job_instance_seq`, the name Spring Batch 6 uses; the Batch 5 name `platform.batch_job_seq` is gone. T0-SPIKE-C (S0-9, STOP-AND-ASK on SW-103) diffed V3 against `org/springframework/batch/core/schema-postgresql.sql` in the pinned `spring-batch-core-6.1.0.jar`: after normalising the table prefix, constraint names, explicit `DEFAULT NULL` clauses and the `platform.grant_app` call, this sequence name was the only difference. Spring Batch 6 asks for `BATCH_JOB_INSTANCE_SEQ` when it creates a job instance, so with the old name every job failed on its first launch. V3 has not been applied to any database, so no migration step is needed. Spec 01 s3.1 and s10 row A-PLT-02 are updated (resolved).
 - Not changed: the other two sequences and all tables already match Batch 6.
 - Marker: CONFIRMED-BY-EVIDENCE (spike C diff; the jar's DDL checked by the maintainer).
+
+## Softwater 3.0 platform and identity (spec 11 §1)
+
+The following local decisions from spec 01 are **SUPERSEDED by spec 11**.
+
+| Decision | Status |
+|---|---|
+| D-PI-02 | SUPERSEDED by spec 11 §4.3 |
+| D-PI-04 | SUPERSEDED by spec 11 §4.1 |
+| D-PI-07 | SUPERSEDED by spec 11 §4.4 |
+| D-PI-08 | SUPERSEDED by spec 11 §4.4 |
+
+| Id | Decision | Reason |
+|---|---|---|
+| D-S3-01 | **Firebase Authentication is not used.** Softwater issues and validates its own tokens. Login = mobile + password. OTP by SMS only for sign-up (activation) and forgotten password. Supersedes D-PI-04. | PO1 RC-02/Q30, FR-02-083..095 |
+| D-S3-02 | Access token = signed JWT, 10 minutes. Refresh token = opaque value in a **session family** with rotation and reuse detection. **Revocation is checked on every request** against the database, never from a cache. | FR-02-102, -106, -117, -120 |
+| D-S3-03 | **Seven fixed roles, one per account:** `SYSTEM_ADMINISTRATOR`, `SUPERVISOR`, `OBSERVER`, `OPERATOR`, `METER_READER`, `MONITOR`, `AGENT`. Roles are not user-definable, and a user cannot switch roles. The System Administrator may change an eligible account's role and assignments, with history (§4.5). | FR-02-011..060, -131..135, PO1 RC-02 |
+| D-S3-04 | Permissions are a code-defined catalogue. The role → permission matrix is fixed seed data until the client's register arrives (PO2 G Priority 02). | ANN-04 |
+| D-S3-05 | **Administrative hierarchy:** Project → Province → District → Division → Organization. SUPERVISOR and OBSERVER are scoped to one node. | FR-01-003..005, FR-02-021..030 |
+| D-S3-06 | Organization code = the client's numeric Organization ID (`400101`..`400999`, keep 400101–400117, new from 400118, hard cap). The UUID primary key stays (D-012). | FR-01-017..022, PO1 RC-07 |
+| D-S3-07 | One numbering service. Standard `PREFIX-0000125` (exactly 7 digits); monthly `YYYYMM-PREFIX-01` (at least 2 digits, by document date). Allocated inside the business transaction, so there are no gaps. Exhaustion is an error, never a wider number. | FR-04-039..055, ANN-05, PO1 RC-06/Q10, PO2 F2/F3 |
+| D-S3-08 | Password confirmation = a one-time token bound to user + action, consumed atomically inside the protected operation's transaction. | FR-04-106..109, ANN-04 §60 |
+| D-S3-09 | Settings are typed definitions with per-definition read and write authority, two levels (global, organization), and full change history. | FR-04-005..027, ANN-04 §56–58, PO2 F4 |
+| D-S3-10 | Support tickets (FR-27) are built in this slice. | FR-27-087..115 |
+| D-S3-11 | **SMS uses the current provider** (the one v1 uses, `$V1_REPO/src/org-service/src/sms-sender`), through the platform port `SmsGateway`. This slice builds the provider adapter for OTP and welcome messages. Template administration in EN/SI/TA belongs to the notifications slice. Until then OTP and welcome texts are fixed seeded templates in the three languages. | PO1 §31 |
+| D-S3-12 | The **NIC value type `Nic` is owned by this slice** (normative for FR-02, FR-03 and FR-05). It keeps `normalized` (as entered, spaces and hyphens removed, letter upper-cased) and `canonical` (12-digit). Old ↔ new comparison uses `canonical`. An old NIC is never derived from a new one. | FR-05-062..094, FR-02-061..071 |
+| D-S3-13 | **Organization creation requires every mandatory initializer** (§4.2). A missing initializer refuses creation outside the `test` profile. | FR-01-035..041 |
+| D-S3-14 | **One account-eligibility predicate** is used by sign-up, login, refresh and every request (§4.1). | FR-02-084..090, finding N1 |
+| D-S3-157 | **Support ticket documents stay outside Softwater** (PO4 Q11B). Each ticket shows an Upload Supporting Documents link to the company-controlled Google Form, pre-filled with the org and ticket number; files are kept in the company's Google Drive, organised by org and ticket. Softwater stores only the validated reference, never the files, and users never get folder access. Supersedes the five-attachment proposal. | PO4 Q11 |

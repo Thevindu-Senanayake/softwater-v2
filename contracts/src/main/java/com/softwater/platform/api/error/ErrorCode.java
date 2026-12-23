@@ -4,7 +4,7 @@ package com.softwater.platform.api.error;
  * THE error-code catalogue (owner: spec 01; D-016). Status policy:
  * V1 codes keep the status v1 produced: 400 by default (libs/common/src/exceptions/error-with-code.exception.ts:18-19),
  * NOT_FOUND 404 (connection.service.ts:805), UNEXPECTED_ERROR 500. V2 codes use semantic statuses:
- * 400 malformed/validation, 401, 403, 404 missing, 409 state conflict, 422 business-rule violation, 501 not implemented.
+ * 400 malformed/validation, 401, 403, 404 missing, 409 state conflict, 422 business-rule violation, 429 rate limited, 501 not implemented.
  */
 public enum ErrorCode {
     // ---- v1 (Error-code.enum.ts, 31 values) -------------------------------------------------------------------
@@ -98,7 +98,30 @@ public enum ErrorCode {
     OPERATION_MONTH_REQUIRED(422, Origin.V2, "inventory"),
 
     // ---- v2 notifications -----------------------------------------------------------------------------------------
-    DELIVERY_NOT_DEAD(409, Origin.V2, "notifications");
+    DELIVERY_NOT_DEAD(409, Origin.V2, "notifications"),
+
+    // Platform and identity (spec 11)
+    INTEGRATION_MISSING(409, Origin.V2, "platform"),
+    ORG_CODE_EXHAUSTED(409, Origin.V2, "identity"),
+    ORG_INITIALIZERS_MISSING(409, Origin.V2, "identity"),
+    MOBILE_IN_USE(409, Origin.V2, "identity"),
+    NIC_DUPLICATE_WARNING(409, Origin.V2, "identity"),
+    UNSYNCED_READINGS(409, Origin.V2, "identity"),
+    AGENCY_LINKED(409, Origin.V2, "identity"),
+    REFRESH_RACE(409, Origin.V2, "identity"),
+    SETTING_CHANGE_REFUSED(409, Origin.V2, "identity"),
+    TICKET_LINKS_UNRESOLVED(409, Origin.V2, "identity"),
+    DOCUMENT_NUMBER_EXHAUSTED(409, Origin.V2, "platform"),
+    APP_NOT_ALLOWED(403, Origin.V2, "identity"),
+    ACCOUNT_NOT_ACTIVATED(403, Origin.V2, "identity"),
+    ACCOUNT_LOCKED(403, Origin.V2, "identity"),
+    PASSWORD_CONFIRMATION_REQUIRED(403, Origin.V2, "platform"),
+    SCOPE_VIOLATION(403, Origin.V2, "platform"),
+    ORG_INACTIVE(403, Origin.V2, "identity"),
+    OTP_INVALID(400, Origin.V2, "identity"),
+    OTP_EXPIRED(400, Origin.V2, "identity"),
+    SETTING_INVALID(400, Origin.V2, "identity"),
+    OTP_RATE_LIMITED(429, Origin.V2, "identity");
 
     public enum Origin { V1, V2 }
 

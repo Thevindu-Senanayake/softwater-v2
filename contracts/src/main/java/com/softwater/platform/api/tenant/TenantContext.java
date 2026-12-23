@@ -2,6 +2,7 @@ package com.softwater.platform.api.tenant;
 
 import java.time.ZoneId;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -25,6 +26,26 @@ public interface TenantContext {
     UUID requireOrg();
 
     boolean isPlatformScope();
+
+    /** Empty outside an organization-set scope. */
+    default Set<UUID> currentOrgSet() {
+        return Set.of();
+    }
+
+    /**
+     * As for runAs, restoring the previous scope even on failure. Single-org prototypes
+     * cannot enforce set isolation and must reject the operation before invoking work.
+     */
+    default <T> T runAsOrgSet(Set<UUID> orgIds, Supplier<T> work) {
+        throw new UnsupportedOperationException("Organization-set scope unavailable");
+    }
+
+    default void runAsOrgSet(Set<UUID> orgIds, Runnable work) {
+        runAsOrgSet(orgIds, () -> {
+            work.run();
+            return null;
+        });
+    }
 
     /** Business time zone of the current organisation. v2.0: always BusinessClock.zone() (Asia/Colombo, D-033). */
     ZoneId zoneId();

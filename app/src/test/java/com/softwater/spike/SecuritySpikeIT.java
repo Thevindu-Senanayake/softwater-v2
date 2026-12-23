@@ -57,7 +57,7 @@ import java.util.Map;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
-import static com.softwater.platform.api.security.Permission.OPERATOR_LEDGER_ENTRY_FULL;
+import static com.softwater.platform.api.security.Permission.JOURNAL_WRITE;
 import static com.softwater.spike.OpenApiSpikeIT.PROBE_PATH;
 import static com.softwater.spike.WireMockSpikeIT.JWKS_PATH;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
@@ -96,7 +96,7 @@ class SecuritySpikeIT {
 
     @Test
     void acceptsFirebaseJwtWithRequiredPermission() throws Exception {
-        mvc.perform(get(PROBE_PATH).header(AUTHORIZATION, bearerToken(ISSUER, PROJECT_ID, OPERATOR_LEDGER_ENTRY_FULL)))
+        mvc.perform(get(PROBE_PATH).header(AUTHORIZATION, bearerToken(ISSUER, PROJECT_ID, JOURNAL_WRITE)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("allowed"));
     }
@@ -111,7 +111,7 @@ class SecuritySpikeIT {
 
     @Test
     void wrongAudienceReturnsAuthenticationProblem() throws Exception {
-        mvc.perform(get(PROBE_PATH).header(AUTHORIZATION, bearerToken(ISSUER, "other-project", OPERATOR_LEDGER_ENTRY_FULL)))
+        mvc.perform(get(PROBE_PATH).header(AUTHORIZATION, bearerToken(ISSUER, "other-project", JOURNAL_WRITE)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value(ErrorCode.UNAUTHENTICATED.name()));
@@ -120,7 +120,7 @@ class SecuritySpikeIT {
     @Test
     void wrongIssuerReturnsAuthenticationProblem() throws Exception {
         var token = bearerToken("https://securetoken.google.com/other-project",
-                PROJECT_ID, OPERATOR_LEDGER_ENTRY_FULL);
+                PROJECT_ID, JOURNAL_WRITE);
         mvc.perform(get(PROBE_PATH).header(AUTHORIZATION, token))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
@@ -232,7 +232,7 @@ class SecuritySpikeIT {
     @RestController
     static class ProtectedProbe {
         @GetMapping(PROBE_PATH)
-        @RequiresPermission(any = OPERATOR_LEDGER_ENTRY_FULL)
+        @RequiresPermission(any = JOURNAL_WRITE)
         String get() {
             return "allowed";
         }

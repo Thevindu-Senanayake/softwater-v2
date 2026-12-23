@@ -1,6 +1,11 @@
 package com.softwater.platform.api.security;
 
-/** v1 libs/common role.const.ts. */
 public enum Role {
-    USER, ADMIN, AGENT, OBSERVER
+    SYSTEM_ADMINISTRATOR,
+    SUPERVISOR,
+    OBSERVER,
+    OPERATOR,
+    METER_READER,
+    MONITOR,
+    AGENT
 }
