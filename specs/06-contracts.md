@@ -23,7 +23,14 @@ that explain how modules use those types. Decisions and evidence: `00-DECISIONS.
 | Package | Types |
 |---|---|
 | `platform.api.tenant` | `TenantContext`, `OrgResolver` (+`OrgRef`) |
-| `platform.api.security` | `Role`, `Permission` (65), `UserPrincipal`, `CurrentPrincipal`, `PrincipalLoader`, `PrincipalEnricher`, `RequiresPermission`, `RequiresRole`, `Authenticated`, `PublicEndpoint` |
+| `platform.api.security` | `AppKind`, `Authenticated`, `ConfirmableAction`, `CurrentPrincipal`, `Permission`, `PrincipalLoader`, `PublicEndpoint`, `RequiresPasswordConfirmation`, `RequiresPermission`, `RequiresRole`, `Role`, `UserPrincipal` |
+| `platform.api.numbering` | `DocType`, `DocumentNumber`, `DocumentNumbers` |
+| `platform.api.sms` | `SmsGateway`, `SmsLanguage`, `SmsSendResult`, `SmsTemplateKey` |
+| `platform.api.attention` | `AttentionItem`, `AttentionSource` |
+| `platform.api.kernel` | `MobileNumber`, `Nic` |
+| `platform.api.output` | `DocumentData`, `DocumentDataProvider`, `Indicator`, `IndicatorProvider`, `ReportProvider`, `ReportTable` |
+| `platform.api.tx` | `RetryableCommand`, `RetryableConflict` |
+| `platform.api.org` | `OrgInitializer` |
 | `platform.api.error` | `ErrorCode`, `BusinessException`, `NotFoundException` |
 | `platform.api.event` | `DomainEvent`, `AggregateEvent`, `EventPublisher`, `EventEnvelope`, `ExternalEventSink`, `BackgroundTaskStatusChanged` |
 | `platform.api.task` | `TaskRetryHandler` |
@@ -36,7 +43,7 @@ that explain how modules use those types. Decisions and evidence: `00-DECISIONS.
 | `platform.api.files` | `FileStorage` |
 | `platform.api.crypto` | `SecretCipher` |
 | `platform.api.installment` | `PostedStatus`, `InstallmentType`, `InstallmentKind`, `InstallmentLine`, `InstallmentSource`, `PostedInstallment` |
-| `identity.api` | `OrgQuery`, `UserApi`, `RoleQuery`, `GeographyQuery`, `BillPrintQuery`, `GeographyReferenceGuard`, `CashAccountQuery`, `ExpenseCategoryQuery`, `IncomeAccountQuery`, `ComplaintMetadataQuery`, enums `CashAccountType`, `CurrentAssetAccountType`, `ExpenseCategoryType`, `IncomeCategoryType` |
+| `identity.api` | `AdminUnitQuery`, `OrgQuery`, `SettingChangeValidator`, `SettingsQuery`, `SupplyType`, `SupplyTypePolicy`, `SupportTicketApi`, `TicketLinkTarget`, `UnsyncedReadingsGuard`, `UserApi` (nested types `OrgView`, `UserView`, `AdminUnit`, `DeviceReport`, `LinkType`, `State`). Identity language codes are strings (`EN`, `SI`, `TA`). |
 | `ledger.api` | `PostingApi`, `PostingCommand`, `PostingPair`, `PostingLine`, `PostedEntry`, `ReverseCommand`, `ReverseResult`, `AccountRef`, `FixedAccount`, `AgentBookAccounts`, `Book`, `AccountType`, `BalanceQuery`, `StatementQuery`, `PeriodApi`, `AccountRegistryApi`, `ChartOfAccountQuery`, `ChartNode`, `ProfitAndLossQuery`, `ReferenceType`, `ReferenceSequenceApi`; `ledger.api.spi.LedgerDirectory`, `UserSummary` |
 | `customers.api` | `ConnectionQuery` (+`ConnectionReportFilter`, `ConnectionReportRow`, `ConnectionDocCounts`), `TariffQuery`, `ReadingQuery`, `ChargePlanQuery`, `ChargePlanPosting`, `PartyQuery` (+`FundCategoryView`), `MeterReadingApi`, `ConnectionLifecycleApi`, `ConnectionSelectionApi`, `ComplaintMeterApi`, `ConnectionContact`, views/enums (`ConnectionView`, `TariffView`, `ReadingView`, `RateBreakdown`, `ActiveStatus`, `ReadingStatus`, `PaymentMethod`, ...) |
 | `inventory.api` | `InvoiceBillingApi`, `GrnSummaryApi` |
@@ -50,13 +57,12 @@ that explain how modules use those types. Decisions and evidence: `00-DECISIONS.
 |---|---|---|
 | `PostingApi`, `BalanceQuery`, `StatementQuery`, `PeriodApi`, `ReferenceSequenceApi`, `ChartOfAccountQuery`, `ProfitAndLossQuery`, `AccountRegistryApi` | ledger | billing (all), inventory (`PostingApi` only) |
 | `LedgerDirectory` | billing | ledger |
-| `OrgQuery`, `UserApi`, `RoleQuery`, `GeographyQuery`, `BillPrintQuery`, `Cash/Expense/IncomeAccountQuery`, `ComplaintMetadataQuery` | identity | customers (`OrgQuery`, `UserApi`, `GeographyQuery`, account queries), billing (all), inventory (`ExpenseCategoryQuery`, `UserApi`, `ComplaintMetadataQuery`) |
+| `OrgQuery`, `UserApi` | identity | customers, billing, inventory |
 | `GeographyReferenceGuard` | customers | identity |
 | `ConnectionQuery`, `TariffQuery`, `ReadingQuery`, `ChargePlanQuery`, `ChargePlanPosting`, `PartyQuery`, `MeterReadingApi`, `ConnectionLifecycleApi` | customers | billing |
 | `ConnectionSelectionApi`, `ComplaintMeterApi`, `PartyQuery.supplier*`, `ConnectionQuery.find` | customers | inventory |
 | `InvoiceBillingApi`, `GrnSummaryApi` | inventory | billing |
 | `PrincipalLoader`, `OrgResolver` | identity | platform |
-| `PrincipalEnricher` | customers | platform |
 | `TaskRetryHandler` | billing (WATER_BILL), inventory (INVOICE), customers (FUND, LOAN, RECOVERY) | notifications |
 | `FileStorage`, `SecretCipher`, `AuditLog`, `EventPublisher`, `TenantContext`, `BusinessClock` | platform | all |
 
@@ -75,7 +81,7 @@ that explain how modules use those types. Decisions and evidence: `00-DECISIONS.
 
 ## 5. Event catalogue
 
-Common: every event is a record whose first three components are `UUID eventId, UUID orgId, Instant occurredAt`; `schemaVersion()` defaults to 1; `eventType()` = simple class name. Delivery: SYNC = plain `@EventListener` + `@Transactional(MANDATORY)` consumer in the producer's transaction; ASYNC = `@ApplicationModuleListener` after commit, handler idempotent by `eventId` (`processed_event`). Outbox: `yes` = `EventPublisher.publish`, `no` = `publishLocal`. Consumers (not derivable from the class): `OrgCreated` billing (seed) + audit; `AccountDefined/Renamed/Deactivated` billing; `PartyAccountChanged` billing; `OperatorEntryApproved` billing; the six plan events billing; `BackgroundTaskStatusChanged` notifications; `PasswordResetRequested` notifications; `MeterReadingBilled`, `ReceiptPosted`, `AgentDepositPosted`, `BillRunCompleted` (reserved) notifications; `Complaint*` notifications (disabled by default); `OrgUpdated/UserUpdated/RoleChanged` identity/platform caches; all other events have no consumer in v2.0 (published for Phase 8).
+Common: every event is a record whose first three components are `UUID eventId, UUID orgId, Instant occurredAt`; `schemaVersion()` defaults to 1; `eventType()` = simple class name. Delivery: SYNC = plain `@EventListener` + `@Transactional(MANDATORY)` consumer in the producer's transaction; ASYNC = `@ApplicationModuleListener` after commit, handler idempotent by `eventId` (`processed_event`). Outbox: `yes` = `EventPublisher.publish`, `no` = `publishLocal`. Consumers (not derivable from the class): `OrgCreated` initializers and audit; `PartyAccountChanged` billing; `OperatorEntryApproved` billing; the six plan events billing; `BackgroundTaskStatusChanged` notifications; `UserRegistered` welcome SMS; `OtpSmsSent` onboarding history; `MeterReadingBilled`, `ReceiptPosted`, `AgentDepositPosted`, `BillRunCompleted` (reserved) notifications; `Complaint*` notifications (disabled by default); `OrgUpdated/UserUpdated` identity/platform caches; see spec 11 §5 for all identity consumers. Events without a tenant use the all-zero platform UUID.
 
 | Producer | Class (package) | Payload (after eventId, orgId, occurredAt) | Delivery | Outbox |
 |---|---|---|---|---|
@@ -104,14 +110,17 @@ Common: every event is a record whose first three components are `UUID eventId, 
 | customers | `com.softwater.customers.api.event.PartyAccountChanged` | `PartyAccountKind kind, Action action, String accountCode, String accountName` | SYNC | no |
 | customers | `com.softwater.customers.api.event.RecoveryCreated` | `UUID recoveryId, String recoveryCode, String connectionId, String connectionName, Money charge, Money serviceCharge, Money documentCharge, String creditAccountCode, String creditAccountName, String description, UUID actor` | SYNC | no |
 | customers | `com.softwater.customers.api.event.TariffChanged` | `UUID tariffId` | ASYNC | yes |
-| identity | `com.softwater.identity.api.event.AccountDeactivated` | `AccountMasterKind kind, UUID masterId, String accountCode` | SYNC | no |
-| identity | `com.softwater.identity.api.event.AccountDefined` | `AccountMasterKind kind, UUID masterId, String accountCode, String accountName, int ledgerAccountType, String subtype, Money openingBalance, String openingReferenceId, UUID createdBy` | SYNC | no |
-| identity | `com.softwater.identity.api.event.AccountRenamed` | `AccountMasterKind kind, UUID masterId, String accountCode, String newName` | SYNC | no |
-| identity | `com.softwater.identity.api.event.OrgCreated` | `String orgCode, String name, Integer packageId` | SYNC + ASYNC | yes |
-| identity | `com.softwater.identity.api.event.OrgNoticeChanged` | `String paymentStatus, String specialNotice, LocalDate noteExpiredDate` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.OrgCreated` | `String orgCode, UUID divisionId` | SYNC + ASYNC | yes |
 | identity | `com.softwater.identity.api.event.OrgUpdated` | `String orgCode` | ASYNC | yes |
-| identity | `com.softwater.identity.api.event.PasswordResetRequested` | `UUID userId, String email, String name, String resetUrl, String orgName` | ASYNC | no |
-| identity | `com.softwater.identity.api.event.RoleChanged` | `UUID roleId, Set<Permission> permissions` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.OrgStatusChanged` | `String orgCode, String status, String reason` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.UserRegistered` | `UUID userId, String mobile, String language` | ASYNC | no |
+| identity | `com.softwater.identity.api.event.UserStatusChanged` | `UUID userId, String from, String to, String reason` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.UserRoleChanged` | `UUID userId, Role fromRole, Role toRole` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.SessionRevoked` | `UUID sessionId, UUID userId, String reason` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.SettingChanged` | `String level, String key` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.SupportTicketStatusChanged` | `UUID ticketId, String from, String to` | ASYNC | yes |
+| identity | `com.softwater.identity.api.event.OtpSmsSent` | `UUID userId, String purpose, String outcome` | ASYNC | no |
+| identity | `com.softwater.identity.api.event.OrgNoticeChanged` | `String paymentStatus, String specialNotice, LocalDate noteExpiredDate` | ASYNC | yes |
 | identity | `com.softwater.identity.api.event.UserCreated` | `UUID userId, Role role, String email` | ASYNC | yes |
 | identity | `com.softwater.identity.api.event.UserUpdated` | `UUID userId` | ASYNC | yes |
 | inventory | `com.softwater.inventory.api.event.ComplaintClosed` | `long complaintId, String connectionId, ComplaintType type, int categoryId, String customerName, String mobileNumber1, String mobileNumber2, String orgSmsName` | ASYNC | no |
@@ -164,7 +173,7 @@ Hand-written `create policy`, `current_setting('app.org_id')::uuid`, or a module
 
 ## 7. Error-code catalogue (merged, owner: spec 01)
 
-Generated from `contracts/src/main/java/com/softwater/platform/api/error/ErrorCode.java` (78 codes).
+Generated from `contracts/src/main/java/com/softwater/platform/api/error/ErrorCode.java` (99 codes).
 
 | # | Code | HTTP | Origin | Raised by module(s) |
 |---|---|---|---|---|
@@ -197,7 +206,7 @@ Generated from `contracts/src/main/java/com/softwater/platform/api/error/ErrorCo
 | 27 | `NO_SUFFICIENT_CREDIT_AMOUNT` | 400 | v1 | billing |
 | 28 | `NO_TARIFF_FOUNT_FOR_GIVEN_ID` | 400 | v1 | customers |
 | 29 | `TASK_IS_ALREADY_FINISHED` | 400 | v1 | notifications |
-| 30 | `ALREADY_APPROVED` | 400 | v1 | ledger,customers (concession re-approval, D-090) |
+| 30 | `ALREADY_APPROVED` | 400 | v1 | ledger |
 | 31 | `ALREADY_EXISTS_NIC` | 400 | v1 | customers |
 | 32 | `INVALID_ORG` | 400 | v1 | platform |
 | 33 | `VALIDATION_ERROR` | 400 | v2 | platform |
@@ -246,8 +255,90 @@ Generated from `contracts/src/main/java/com/softwater/platform/api/error/ErrorCo
 | 76 | `EXPENSE_CATEGORY_NOT_FOUND` | 404 | v2 | inventory |
 | 77 | `OPERATION_MONTH_REQUIRED` | 422 | v2 | inventory |
 | 78 | `DELIVERY_NOT_DEAD` | 409 | v2 | notifications |
+| 79 | `INTEGRATION_MISSING` | 409 | v2 | platform |
+| 80 | `ORG_CODE_EXHAUSTED` | 409 | v2 | identity |
+| 81 | `ORG_INITIALIZERS_MISSING` | 409 | v2 | identity |
+| 82 | `MOBILE_IN_USE` | 409 | v2 | identity |
+| 83 | `NIC_DUPLICATE_WARNING` | 409 | v2 | identity |
+| 84 | `UNSYNCED_READINGS` | 409 | v2 | identity |
+| 85 | `AGENCY_LINKED` | 409 | v2 | identity |
+| 86 | `REFRESH_RACE` | 409 | v2 | identity |
+| 87 | `SETTING_CHANGE_REFUSED` | 409 | v2 | identity |
+| 88 | `TICKET_LINKS_UNRESOLVED` | 409 | v2 | identity |
+| 89 | `DOCUMENT_NUMBER_EXHAUSTED` | 409 | v2 | platform |
+| 90 | `APP_NOT_ALLOWED` | 403 | v2 | identity |
+| 91 | `ACCOUNT_NOT_ACTIVATED` | 403 | v2 | identity |
+| 92 | `ACCOUNT_LOCKED` | 403 | v2 | identity |
+| 93 | `PASSWORD_CONFIRMATION_REQUIRED` | 403 | v2 | platform |
+| 94 | `SCOPE_VIOLATION` | 403 | v2 | platform |
+| 95 | `ORG_INACTIVE` | 403 | v2 | identity |
+| 96 | `OTP_INVALID` | 400 | v2 | identity |
+| 97 | `OTP_EXPIRED` | 400 | v2 | identity |
+| 98 | `SETTING_INVALID` | 400 | v2 | identity |
+| 99 | `OTP_RATE_LIMITED` | 429 | v2 | identity |
 
 Error-code rules: (a) this table is generated from `ErrorCode.java` and owned by spec 01; (b) a module spec may use only codes in this table; a new code is a PR to `ErrorCode.java` + this table; (c) v1-origin codes keep their v1 status (D-016); (d) problem+json keeps the v1 fields `code`, `known`, `params`, `timestamp`.
+
+### Permission catalogue
+
+Generated from `platform.api.security.Permission` (163 constants). The standalone permission is `READ_ERROR_STACK`.
+
+| Read | Write | Admin |
+|---|---|---|
+| `ORG_READ` | `ORG_WRITE` | `ORG_ADMIN` |
+| `USER_READ` | `USER_WRITE` | `USER_ADMIN` |
+| `SETTINGS_READ` | `SETTINGS_WRITE` | `SETTINGS_ADMIN` |
+| `SUPPORT_TICKET_READ` | `SUPPORT_TICKET_WRITE` | `SUPPORT_TICKET_ADMIN` |
+| `AUDIT_READ` | `AUDIT_WRITE` | `AUDIT_ADMIN` |
+| `MEMBERSHIP_READ` | `MEMBERSHIP_WRITE` | `MEMBERSHIP_ADMIN` |
+| `CUSTOMER_READ` | `CUSTOMER_WRITE` | `CUSTOMER_ADMIN` |
+| `CUSTOMER_LOOKUP_READ` | `CUSTOMER_LOOKUP_WRITE` | `CUSTOMER_LOOKUP_ADMIN` |
+| `CUSTOMER_MOBILE_AGENT_READ` | `CUSTOMER_MOBILE_AGENT_WRITE` | `CUSTOMER_MOBILE_AGENT_ADMIN` |
+| `CONNECTION_READ` | `CONNECTION_WRITE` | `CONNECTION_ADMIN` |
+| `PREMISES_READ` | `PREMISES_WRITE` | `PREMISES_ADMIN` |
+| `ZONE_READ` | `ZONE_WRITE` | `ZONE_ADMIN` |
+| `TARIFF_READ` | `TARIFF_WRITE` | `TARIFF_ADMIN` |
+| `EMPLOYEE_READ` | `EMPLOYEE_WRITE` | `EMPLOYEE_ADMIN` |
+| `COA_READ` | `COA_WRITE` | `COA_ADMIN` |
+| `JOURNAL_READ` | `JOURNAL_WRITE` | `JOURNAL_ADMIN` |
+| `PERIOD_READ` | `PERIOD_WRITE` | `PERIOD_ADMIN` |
+| `OPENING_BALANCE_READ` | `OPENING_BALANCE_WRITE` | `OPENING_BALANCE_ADMIN` |
+| `LEDGER_REPORT_READ` | `LEDGER_REPORT_WRITE` | `LEDGER_REPORT_ADMIN` |
+| `MONETARY_ACCOUNT_READ` | `MONETARY_ACCOUNT_WRITE` | `MONETARY_ACCOUNT_ADMIN` |
+| `FUND_TRANSFER_READ` | `FUND_TRANSFER_WRITE` | `FUND_TRANSFER_ADMIN` |
+| `CHEQUE_READ` | `CHEQUE_WRITE` | `CHEQUE_ADMIN` |
+| `BANK_RECONCILIATION_READ` | `BANK_RECONCILIATION_WRITE` | `BANK_RECONCILIATION_ADMIN` |
+| `INVOICE_READ` | `INVOICE_WRITE` | `INVOICE_ADMIN` |
+| `INSTALMENT_PLAN_READ` | `INSTALMENT_PLAN_WRITE` | `INSTALMENT_PLAN_ADMIN` |
+| `RECURRING_CHARGE_READ` | `RECURRING_CHARGE_WRITE` | `RECURRING_CHARGE_ADMIN` |
+| `RECEIPT_READ` | `RECEIPT_WRITE` | `RECEIPT_ADMIN` |
+| `CUSTOMER_ADVANCE_READ` | `CUSTOMER_ADVANCE_WRITE` | `CUSTOMER_ADVANCE_ADMIN` |
+| `SUPPLIER_READ` | `SUPPLIER_WRITE` | `SUPPLIER_ADMIN` |
+| `PURCHASE_ORDER_READ` | `PURCHASE_ORDER_WRITE` | `PURCHASE_ORDER_ADMIN` |
+| `GRN_READ` | `GRN_WRITE` | `GRN_ADMIN` |
+| `SRN_READ` | `SRN_WRITE` | `SRN_ADMIN` |
+| `PAYMENT_VOUCHER_READ` | `PAYMENT_VOUCHER_WRITE` | `PAYMENT_VOUCHER_ADMIN` |
+| `ITEM_READ` | `ITEM_WRITE` | `ITEM_ADMIN` |
+| `STOCK_READ` | `STOCK_WRITE` | `STOCK_ADMIN` |
+| `WAREHOUSE_READ` | `WAREHOUSE_WRITE` | `WAREHOUSE_ADMIN` |
+| `METER_READ` | `METER_WRITE` | `METER_ADMIN` |
+| `METER_READING_READ` | `METER_READING_WRITE` | `METER_READING_ADMIN` |
+| `BILL_READ` | `BILL_WRITE` | `BILL_ADMIN` |
+| `ACCOUNT_STATEMENT_READ` | `ACCOUNT_STATEMENT_WRITE` | `ACCOUNT_STATEMENT_ADMIN` |
+| `AGENCY_READ` | `AGENCY_WRITE` | `AGENCY_ADMIN` |
+| `AGENCY_PAYMENT_READ` | `AGENCY_PAYMENT_WRITE` | `AGENCY_PAYMENT_ADMIN` |
+| `AGENCY_TOPUP_REQUEST_READ` | `AGENCY_TOPUP_REQUEST_WRITE` | `AGENCY_TOPUP_REQUEST_ADMIN` |
+| `AGENCY_WALLET_READ` | `AGENCY_WALLET_WRITE` | `AGENCY_WALLET_ADMIN` |
+| `AGENCY_SUBSCRIPTION_READ` | `AGENCY_SUBSCRIPTION_WRITE` | `AGENCY_SUBSCRIPTION_ADMIN` |
+| `AGENCY_SUBSCRIPTION_REQUEST_READ` | `AGENCY_SUBSCRIPTION_REQUEST_WRITE` | `AGENCY_SUBSCRIPTION_REQUEST_ADMIN` |
+| `SERVICE_REQUEST_READ` | `SERVICE_REQUEST_WRITE` | `SERVICE_REQUEST_ADMIN` |
+| `WORK_ORDER_READ` | `WORK_ORDER_WRITE` | `WORK_ORDER_ADMIN` |
+| `ISSUE_CATEGORY_READ` | `ISSUE_CATEGORY_WRITE` | `ISSUE_CATEGORY_ADMIN` |
+| `NOTIFICATION_READ` | `NOTIFICATION_WRITE` | `NOTIFICATION_ADMIN` |
+| `REPORT_READ` | `REPORT_WRITE` | `REPORT_ADMIN` |
+| `DASHBOARD_READ` | `DASHBOARD_WRITE` | `DASHBOARD_ADMIN` |
+| `DOCUMENT_OUTPUT_READ` | `DOCUMENT_OUTPUT_WRITE` | `DOCUMENT_OUTPUT_ADMIN` |
+| `MIGRATION_READ` | `MIGRATION_WRITE` | `MIGRATION_ADMIN` |
 
 ## 7a. Cross-cutting rules (normative)
 
@@ -269,7 +360,7 @@ Error-code rules: (a) this table is generated from `ErrorCode.java` and owned by
 
 ## 8a. `runAsPlatform` allow-list and platform-scope jobs (D-066)
 
-Allowed call sites (ArchUnit `runAsPlatformAllowList`, DEV-B01): `identity.internal.application.{PrincipalLoaderImpl, OrgResolverImpl, OrgService, AuthService}`, `platform.internal.outbox.OutboxPoller`, `platform.internal.idempotency.IdempotencyCleaner`, `inventory.internal.stock.StockReconciliationJob`, `notifications.internal.delivery.{DeliveryDispatcher, DeliveryRetentionJob}`, `ledger.internal.ops.BalanceDriftJob` (enumerates `select distinct org_id` of ledger tables only, D-098), `platform.internal.flyway.ModuleFlywayRunner`, and the migration tool (not part of `app`). Rule: platform scope is used ONLY to enumerate or claim rows of the caller's own module (`select distinct org_id ...`, `... for update skip locked`); every write re-enters `runAs(orgId, ...)` per organisation or per claimed row. Jobs therefore need no organisation list: no `OrgQuery`/`OrgResolver` list method exists or is added.
+Allowed call sites (ArchUnit `runAsPlatformAllowList`, DEV-B01): `identity.internal.auth.{AuthService, OtpService, RefreshService, DbPrincipalLoader}`, `identity.internal.application.{PrincipalLoaderImpl, OrgResolverImpl, OrgService, AuthService}`, `platform.internal.outbox.OutboxPoller`, `platform.internal.idempotency.IdempotencyCleaner`, `inventory.internal.stock.StockReconciliationJob`, `notifications.internal.delivery.{DeliveryDispatcher, DeliveryRetentionJob}`, `ledger.internal.ops.BalanceDriftJob` (enumerates `select distinct org_id` of ledger tables only, D-098), `platform.internal.flyway.ModuleFlywayRunner`, and the migration tool (not part of `app`). The four auth classes wrap the whole repository operation as specified in spec 11 §3.1. For jobs, platform scope is used ONLY to enumerate or claim rows of the caller's own module (`select distinct org_id ...`, `... for update skip locked`); every write re-enters `runAs(orgId, ...)` per organisation or per claimed row.
 
 ## 9. Boot 4 compatibility spikes (tasks T0-SPIKE-A..E) and provisional samples
 
@@ -319,7 +410,8 @@ Fakes (C-8, D-061, D-067, D-079). ONE package rule: source set `app/src/testFixt
 
 | Owner task (spec) | Fakes (package `com.softwater.<m>.testfixtures`) | Estimate | Prerequisites |
 |---|---|---|---|
-| TF-1 (01) | platform: `FakeEventPublisher` (records published and local events), `FakeTenantContext`, `MutableBusinessClock` (implements `BusinessClock`; `set(Instant)`, `advance(Duration)`, `asClock()`; the only clock fake, `MutableClock` is retired), `FakeFileStorage`, `FakeSecretCipher`, `FakeAuditLog`, `FakePrincipalLoader`, `FakeOrgResolver`, `FakePrincipalEnricher`, `FakeTaskRetryHandler`, `FakeExternalEventSink`; identity: `FakeOrgQuery`, `FakeUserApi`, `FakeRoleQuery`, `FakeGeographyQuery`, `FakeBillPrintQuery`, `FakeCashAccountQuery`, `FakeExpenseCategoryQuery`, `FakeIncomeAccountQuery`, `FakeComplaintMetadataQuery`, `FakeGeographyReferenceGuard`; plus `FakeConformanceTest` and the `TestPrincipals` builder | 3.5 d | PI-01, T0-SPIKE-A |
+| PI3-01 (11) | `FakeSmsGateway`, `FakeDocumentNumbers`, `FakeOrgInitializer`, `FakeSettingsQuery`, `FakeSupplyTypePolicy`, `FakeUnsyncedReadingsGuard`, `FakeSupportTicketApi` | 1.5 d | PI-01 |
+| TF-1 (01) | platform: `FakeEventPublisher` (records published and local events), `FakeTenantContext`, `MutableBusinessClock` (implements `BusinessClock`; `set(Instant)`, `advance(Duration)`, `asClock()`; the only clock fake, `MutableClock` is retired), `FakeFileStorage`, `FakeSecretCipher`, `FakeAuditLog`, `FakePrincipalLoader`, `FakeOrgResolver`, `FakeTaskRetryHandler`, `FakeExternalEventSink`; identity: `FakeOrgQuery`, `FakeUserApi`; plus `FakeConformanceTest` and the `TestPrincipals` builder | 3.5 d | PI3-01, T0-SPIKE-A |
 | TF-2 (02) | ledger: `FakePostingApi` (records commands, assigns ids, honours idempotency keys, supports `postBatch`, `reverse`, `reverseBatch`), `FakeBalanceQuery` (all methods incl. `balancesIncludingLegacy`), `FakeStatementQuery`, `FakePeriodApi`, `FakeReferenceSequenceApi`, `FakeAccountRegistryApi`, `FakeChartOfAccountQuery`, `FakeProfitAndLossQuery`, `FakeLedgerDirectory` (SPI defined by ledger, implemented by billing) | 3 d | TF-1 |
 | CUST-2 (03; existing task "Test fakes", re-estimated 1 d to 3 d) | customers: `FakeConnectionQuery` (incl. `pageReport`, `documentCounts`), `FakeTariffQuery`, `FakeReadingQuery` (incl. `latestValuesAsOf`), `FakeChargePlanQuery`, `FakeChargePlanPosting`, `FakePartyQuery`, `FakeMeterReadingApi`, `FakeConnectionLifecycleApi`, `FakeConnectionSelectionApi`, `FakeComplaintMeterApi` | 3 d | TF-1 |
 | TF-4 (05) | inventory: `FakeInvoiceBillingApi` (incl. `invoiceCount`), `FakeGrnSummaryApi` | 1 d | TF-1 |

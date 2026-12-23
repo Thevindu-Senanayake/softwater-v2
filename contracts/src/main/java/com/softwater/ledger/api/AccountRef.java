@@ -3,7 +3,7 @@ package com.softwater.ledger.api;
 /**
  * Identifies an account. Registered automatically on first posting (ON CONFLICT DO NOTHING; never updated on the hot path).
  * name is a snapshot stored on each line (v1 accountName). For FIXED accounts name may be null: the ledger then uses the
- * catalogue name. subtype is the CurrentAssetAccountType or ExpenseCategoryType NAME, nullable.
+ * catalogue name. subtype is the asset or expense category name, nullable.
  */
 public record AccountRef(String code, AccountType type, String name, String subtype, boolean connection) {
     public AccountRef {

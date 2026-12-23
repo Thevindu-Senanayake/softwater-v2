@@ -4,6 +4,10 @@ import com.softwater.platform.api.kernel.MobileNumber;
 import com.softwater.platform.api.kernel.Nic;
 import com.softwater.platform.api.numbering.DocType;
 import com.softwater.platform.api.security.*;
+import com.softwater.platform.api.error.ErrorCode;
+import com.softwater.platform.api.event.DomainEvent;
+import java.time.Instant;
+import java.util.UUID;
 import java.util.Arrays;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -92,5 +96,42 @@ class ContractShapeTest {
         assertEquals("+94771234567", MobileNumber.parse("0771234567").e164());
         assertEquals(MobileNumber.parse("+94771234567"), MobileNumber.parse("0771234567"));
         assertThrows(IllegalArgumentException.class, () -> MobileNumber.parse("94771234567"));
+    }
+
+    @Test
+    void newErrorCodesHaveTheirStatus() {
+        checkCodes(409, "INTEGRATION_MISSING ORG_CODE_EXHAUSTED ORG_INITIALIZERS_MISSING MOBILE_IN_USE NIC_DUPLICATE_WARNING UNSYNCED_READINGS AGENCY_LINKED REFRESH_RACE SETTING_CHANGE_REFUSED TICKET_LINKS_UNRESOLVED DOCUMENT_NUMBER_EXHAUSTED");
+        checkCodes(403, "APP_NOT_ALLOWED ACCOUNT_NOT_ACTIVATED ACCOUNT_LOCKED PASSWORD_CONFIRMATION_REQUIRED SCOPE_VIOLATION ORG_INACTIVE");
+        checkCodes(400, "OTP_INVALID OTP_EXPIRED SETTING_INVALID");
+        checkCodes(429, "OTP_RATE_LIMITED");
+    }
+
+    private static void checkCodes(int status, String names) {
+        for (String name : names.split(" ")) {
+            ErrorCode code = ErrorCode.valueOf(name);
+            assertEquals(status, code.httpStatus(), name);
+            assertEquals(ErrorCode.Origin.V2, code.origin(), name);
+        }
+    }
+
+    @Test
+    void identityEventsKeepTheEnvelope() throws ReflectiveOperationException {
+        String names = "OrgCreated OrgUpdated OrgStatusChanged UserRegistered UserStatusChanged UserRoleChanged SessionRevoked SettingChanged SupportTicketStatusChanged OtpSmsSent";
+        for (String name : names.split(" ")) {
+            Class<?> type = Class.forName("com.softwater.identity.api.event." + name);
+            assertTrue(type.isRecord());
+            var fields = type.getRecordComponents();
+            String[] components = Arrays.stream(fields).map(c -> c.getName()).toArray(String[]::new);
+            assertArrayEquals(new String[]{"eventId", "orgId", "occurredAt"}, Arrays.copyOf(components, 3));
+            if (name.equals("OtpSmsSent") || name.equals("UserRegistered")) {
+                assertArrayEquals(name.equals("OtpSmsSent") ? new String[]{"userId", "purpose", "outcome"}
+                        : new String[]{"userId", "mobile", "language"}, Arrays.copyOfRange(components, 3, fields.length));
+            }
+            Class<?>[] types = Arrays.stream(fields).map(c -> c.getType()).toArray(Class<?>[]::new);
+            assertArrayEquals(new Class<?>[]{UUID.class, UUID.class, Instant.class}, Arrays.copyOf(types, 3));
+            DomainEvent event = (DomainEvent) type.getDeclaredConstructor(types).newInstance(new Object[fields.length]);
+            assertEquals(1, event.schemaVersion());
+            assertEquals(new UUID(0, 0), event.orgId());
+        }
     }
 }

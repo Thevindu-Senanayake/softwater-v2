@@ -9,7 +9,7 @@ describe behaviour; they must not define or redefine these types (see `specs/06-
    `java.io`, `java.net`, `java.util.function`, `java.lang.annotation`). No Spring, no Jakarta, no Jackson, no Lombok.
 2. Public API of a module = `com.softwater.<module>.api` (interfaces, records, enums) and
    `com.softwater.<module>.api.event` (events). SPI interfaces implemented by another module live in the package of the
-   module that DEFINES the SPI (`ledger.api.spi.LedgerDirectory`, `identity.api.GeographyReferenceGuard`).
+   module that DEFINES the SPI (`ledger.api.spi.LedgerDirectory`, `identity.api.TicketLinkTarget`).
 3. Annotations in this module are JDK annotations only (`@Retention`, `@Target`). `package-info.java` files carrying
    `@NamedInterface` are NOT here: they live in `app/src/main/java/com/softwater/<module>/api/package-info.java`
    (`@NamedInterface("api")`) and `.../api/event/package-info.java` (`@NamedInterface("events")`), because they need the
@@ -27,7 +27,7 @@ contracts/
   build.gradle.kts            java-library, release 21, no dependencies; wired as project(":contracts") by app and tools
   compile.sh / compile.ps1    plain javac check used by CI job `contracts-javac` and by the Definition of Done
   src/main/java/com/softwater/
-    platform/api/{tenant,security,error,event,money,id,paging,idempotency,time,audit,files,crypto,installment,task}
+    platform/api/{tenant,security,error,event,money,id,paging,idempotency,time,audit,files,crypto,installment,task,numbering,sms,attention,kernel,output,tx,org}
     identity/api, identity/api/event
     ledger/api, ledger/api/spi, ledger/api/event
     customers/api, customers/api/event
