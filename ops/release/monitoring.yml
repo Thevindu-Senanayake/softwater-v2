@@ -1,0 +1,60 @@
+groups:
+  - name: softwater-staging
+    interval: 30s
+    rules:
+      - alert: StagingHealth
+        expr: |
+          {environment="staging", release_signal="health"} < 1
+          or absent({environment="staging", release_signal="health"})
+        for: 2m
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "Staging health check failed or telemetry missing"
+      - alert: StagingErrorRate
+        expr: |
+          {environment="staging", release_signal="error_rate"} > 0.05
+          or absent({environment="staging", release_signal="error_rate"})
+        for: 5m
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "More than 5% of staging requests failed or telemetry missing"
+      - alert: StagingOutboxLag
+        expr: |
+          {environment="staging", release_signal="outbox_lag_seconds"} > 120
+          or absent({environment="staging", release_signal="outbox_lag_seconds"})
+        for: 5m
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "Oldest pending outbox event exceeds two minutes or telemetry missing"
+      - alert: StagingSmsDead
+        expr: |
+          {environment="staging", release_signal="sms_dead"} > 0
+          or absent({environment="staging", release_signal="sms_dead"})
+        for: 0s
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "SMS deliveries in DEAD state or telemetry missing"
+      - alert: StagingSmsUnknown
+        expr: |
+          {environment="staging", release_signal="sms_unknown"} > 0
+          or absent({environment="staging", release_signal="sms_unknown"})
+        for: 0s
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "SMS deliveries in UNKNOWN state or telemetry missing"
+      - alert: StagingBillTaskFailures
+        expr: |
+          {environment="staging", release_signal="bill_task_failures"} > 0
+          or absent({environment="staging", release_signal="bill_task_failures"})
+        for: 0s
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "Bill tasks failed or telemetry missing"
+      - alert: StagingBackup
+        expr: |
+          {environment="staging", release_signal="backup_success"} < 1
+          or absent({environment="staging", release_signal="backup_success"})
+        for: 5m
+        labels: { team: on-call, environment: staging }
+        annotations:
+          summary: "Latest backup failed or is overdue or telemetry missing"

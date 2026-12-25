@@ -1,0 +1,139 @@
+name: Staging release
+on:
+  schedule:
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+    inputs:
+      reload_org:
+        description: Optional staging org for slice 16 reload after Flyway
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: softwater-staging
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Render staging Compose configuration
+        run: |
+          set -euo pipefail
+          terraform -chdir=ops/release init -backend=false
+          terraform -chdir=ops/release plan -var-file=env/staging.tfvars -input=false -out=staging.plan
+          terraform -chdir=ops/release show -json staging.plan |
+            jq -er '.planned_values.outputs.staging_compose.value' > compose.yaml
+          STAGING_UID=1000 STAGING_GID=1000 docker compose -f compose.yaml --profile tools config -q
+      - name: Package main and its migrations
+        run: |
+          set -euo pipefail
+          bash gradlew :app:bootJar
+          jars=(app/build/libs/*.jar)
+          test "${#jars[@]}" = 1
+          cp "${jars[0]}" staging.jar
+          tar czf release.tgz compose.yaml staging.jar schema/{platform,identity,ledger,customers,inventory,billing,notifications}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging
+          path: release.tgz
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging
+      - name: Install on the staging Droplet
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          RELOAD_ORG: ${{ inputs.reload_org }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RELOAD_ORG" ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$RELOAD_ORG" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$ ]]
+          fi
+          [[ "$STAGING_USER" == deploy && -n "$STAGING_HOST" ]]
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          printf '%s\n' "$STAGING_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$STAGING_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset STAGING_SSH_KEY STAGING_KNOWN_HOSTS
+          remote=(ssh -F /dev/null -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts"
+            -o GlobalKnownHostsFile=/dev/null "$STAGING_USER@$STAGING_HOST")
+          dest="/srv/softwater/releases/staging-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          "${remote[@]}" "umask 002 && mkdir -m 2775 '$dest' && tar xzf - --no-same-owner -C '$dest'" < release.tgz
+          "${remote[@]}" "bash -se -- '$dest' '$RELOAD_ORG'" <<'DEPLOY'
+          set -euo pipefail
+          cd "$1"
+          test -s staging.jar
+          [[ $(id -un) == deploy ]]
+          id -u swadmin >/dev/null
+          [[ $(stat -c '%U:%G' /srv/softwater) == softwater:softwater ]]
+          for group in docker softwater; do
+            id -Gn | tr ' ' '\n' | grep -qx "$group"
+          done
+          STAGING_UID=$(id -u softwater)
+          STAGING_GID=$(id -g softwater)
+          export STAGING_UID STAGING_GID
+          for file in /srv/softwater/shared/staging-{postgres,flyway,api}.env; do
+            [[ -f "$file" && -s "$file" && ! -L "$file" ]]
+            [[ $(stat -c '%u:%a' "$file") == "$STAGING_UID:600" ]]
+          done
+          stack=(docker compose --project-name softwater-staging -f "$1/compose.yaml")
+          if [[ -n "$2" ]]; then
+            # Absent on the synthetic-only Droplet. Slice 16 supplies this service
+            # only on a separately approved migration target.
+            override=/srv/softwater/compose/staging-reload.yaml
+            test -f "$override"
+            reload=("${stack[@]}" -f "$override")
+            "${reload[@]}" config --services | grep -qx migrate
+          fi
+          # Keep Compose from consuming the remainder of the SSH input script.
+          "${stack[@]}" up -d --wait db </dev/null
+          "${stack[@]}" stop api
+          for module in platform identity ledger customers inventory billing notifications; do
+            test -s "schema/$module/"V1__*.sql
+            "${stack[@]}" run --rm -T flyway -configFiles=/run/secrets/flyway.conf \
+              -url=jdbc:postgresql://db:5432/softwater_staging -user=softwater_owner \
+              -schemas="$module" -locations="filesystem:/flyway/sql/$module" -cleanDisabled=true migrate </dev/null
+          done
+          if [[ -n "$2" ]]; then
+            "${reload[@]}" run --rm -T migrate --mode reload --org "$2" </dev/null
+          fi
+          "${stack[@]}" up -d --force-recreate api
+          if ! "${stack[@]}" run --rm -T probe </dev/null; then
+            "${stack[@]}" stop api </dev/null || true
+            prev=$(readlink -f /srv/softwater/compose/staging-current || true)
+            if [[ -n "$prev" && "$prev" != "$1" && -f "$prev/compose.yaml" ]]; then
+              echo "probe failed; restoring previous release $prev (schema is already migrated forward)" >&2
+              prevstack=(docker compose --project-name softwater-staging -f "$prev/compose.yaml")
+              "${prevstack[@]}" up -d --force-recreate api </dev/null &&
+                "${prevstack[@]}" run --rm -T probe </dev/null ||
+                echo "previous release did not recover; staging API is down" >&2
+            fi
+            exit 1
+          fi
+          ln -sfn "$1" /srv/softwater/compose/staging-current
+          DEPLOY
