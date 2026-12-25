@@ -25,6 +25,7 @@ jobs:
       - run: node tools/lint-briefs.js
         env:
           LINT_SKIP_V1: '1'
+      - run: git fetch --no-tags --depth=1 origin main
       - run: node tools/lint-ownership.js
       - run: node --test tools/test/lint-ownership.test.js
 
